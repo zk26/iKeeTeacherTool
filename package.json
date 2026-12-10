@@ -1,0 +1,67 @@
+{
+  "name": "ikeeteachertool",
+  "version": "2.5.2",
+  "description": "iKeeTeacherTool - 桌面应用",
+  "main": "iKee-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build-portable": "electron-builder --win portable --x64"
+  },
+  "author": "大茂小可",
+  "homepage": "https://ikee002.top",
+  "license": "GPL-2.0",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.teleagent.classteacher",
+    "productName": "iKeeTeacherTool",
+    "electronVersion": "33.4.11",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "iKee-main.js",
+      "iKee-preload.js",
+      "iKee-update.js",
+      "build/icon.ico",
+      "LICENSE",
+      "src/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "models",
+        "to": "models"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "iKeeTeacherTool",
+      "license": "LICENSE",
+      "include": "build/installer.nsh"
+    }
+  },
+  "dependencies": {
+    "node-llama-cpp": "^3.22.4"
+  }
+}
