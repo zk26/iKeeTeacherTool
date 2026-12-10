@@ -1,6 +1,6 @@
 {
   "name": "ikeeteachertool",
-  "version": "2.5.2",
+  "version": "3.0.0",
   "description": "iKeeTeacherTool - 桌面应用",
   "main": "iKee-main.js",
   "scripts": {
