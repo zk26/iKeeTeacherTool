@@ -1,23 +1,23 @@
 {
-  "version": "3.2.1",
-  "tag_name": "v3.2.1",
-  "published_at": "2026-12-11T06:32:44Z",
-  "notes": "## v3.2.1 更新内容\n\n### 更新弹窗修复\n- **弹窗屏幕居中**：此前全局样式覆盖了 dialog 默认边距，更新弹窗跑到左上角\n- **站内直更打通**：点「现在更新」后弹窗实时显示「正在从 xx 下载更新 · 百分比」，下载完成自动保存数据并启动安装程序\n- 修复一个致命问题：安装前主进程要求渲染进程保存数据，但渲染端从未应答，5 秒超时导致**每次更新必然失败**（报\"无法保存当前数据\"）\n- 下载完成后弹窗自动关闭并以吐司提示结果；更新失败时也会给出具体原因\n",
+  "version": "3.2.2",
+  "tag_name": "v3.2.2",
+  "published_at": "2026-12-11T07:03:54Z",
+  "notes": "## v3.2.2 更新内容\n\n- 班级事务页：「待办事项」与「通知截图」两卡片改为同高度对齐（此前各按内容自然高度，右侧卡片更高）\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.1.exe",
-      "size": 1228691352,
-      "sha256": "7b0ab9307f348f826326f48d6633a06cf3b4b3269d41ee4c85e29b545cea16da",
+      "name": "iKeeTeacherTool.Setup.3.2.2.exe",
+      "size": 1228691351,
+      "sha256": "c5daa4cb28fca0e9477cc182d1bf1303fa0f71d1e7760448c8ffc3500e94568d",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.1/iKeeTeacherTool.Setup.3.2.1.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.1/iKeeTeacherTool.Setup.3.2.1.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.1.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.2.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.1/iKeeTeacherTool.Setup.3.2.1.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.1/iKeeTeacherTool.Setup.3.2.1.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe.sha256"
       ]
     }
   ]
