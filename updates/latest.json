@@ -1,23 +1,23 @@
 {
-  "version": "3.2.5",
-  "tag_name": "v3.2.5",
-  "published_at": "2026-12-11T09:06:21Z",
-  "notes": "## v3.2.5 更新内容\n\n### 更新体验修复\n- **发现新版本必然弹出弹窗**：更新弹窗从原生 dialog 全面改为主题化弹窗（居中、跟随主题），不再出现\"只提示不弹窗\"的情况；锁屏未解锁时不弹，解锁后进关于页会再显示\n- **更新失败有明确结果**：下载/安装失败时弹出「更新未完成」弹窗显示具体原因，并提供 **↻ 重试下载** 按钮（主进程支持失败后无候选重试）；下载中弹窗可点「后台运行」\n- **锁屏页点关闭直接退出**：密码输入页点窗口 × 之前无效（关闭询问弹窗被锁屏盖住看不见），现在锁屏状态点 × 直接退出应用\n\n### 界面\n- 下载进行中的弹窗显示实时进度，完成后自动关闭并提示结果\n",
+  "version": "3.2.6",
+  "tag_name": "v3.2.6",
+  "published_at": "2026-12-11T09:30:00Z",
+  "notes": "## v3.2.6 更新内容\n\n### 界面优化\n- **侧边栏顺序调整**：系统分类改为 多班级看板 → 超级小助手 → 推送服务 → 数据备份 → 关于\n- **主页待办列表限高**：最多显示约两条，其余滚动查看，主页不再被待办撑长\n- **课程表支持左右滑动**：周一到周日七列完整显示，周日不再被压缩\n- **多处列表限高**：班级事务待办/通知截图两栏、主页今日课表、今日请假名单均增加高度限制，超出部分区域内滚动\n\n### 推送服务\n- **未读消息红点徽章**：不在推送服务页面时收到新数据，侧边栏「推送服务」显示红色计数徽章，进入页面自动清零\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.5.exe",
-      "size": 1228693395,
-      "sha256": "8708fd0791f4d4873eee3aab158b0cde022229e23731d40506f67a3964932957",
+      "name": "iKeeTeacherTool.Setup.3.2.6.exe",
+      "size": 1228693739,
+      "sha256": "f212ad0950f6c0449ab74a643c86ac4971a25371c8d00667f3bc74f55268826d",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.5.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.6.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe.sha256"
       ]
     }
   ]

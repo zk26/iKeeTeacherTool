@@ -94,6 +94,7 @@ function openExternalUrl(url) {
 /* ---------------- 页面 ---------------- */
 
 function renderPush() {
+  clearInboxBadge();
   renderPushTabButtons();
   renderChannelList();
   renderTaskList();
@@ -477,7 +478,22 @@ async function consumeInbox() {
   });
   saveData();
   if (document.getElementById('page-push') && document.getElementById('page-push').classList.contains('active')) renderPush();
+  else if (changed) { window._inboxUnread = (window._inboxUnread || 0) + 1; updateInboxBadge(); }
   if (changed) showToast('收到 ' + changed + ' 条新数据');
+}
+
+/* 推送服务未读徽章：不在推送页收到新数据时计数，进入推送页清零 */
+function updateInboxBadge() {
+  var b = document.getElementById('badgeInbox');
+  if (!b) return;
+  var n = window._inboxUnread || 0;
+  b.textContent = n;
+  b.style.display = n > 0 ? '' : 'none';
+}
+
+function clearInboxBadge() {
+  window._inboxUnread = 0;
+  updateInboxBadge();
 }
 
 async function initPushService() {
@@ -501,5 +517,6 @@ async function initPushService() {
     }
   });
   await consumeInbox();
+  updateInboxBadge();
   refreshServerBadge();
 }
