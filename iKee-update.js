@@ -7,7 +7,6 @@ const { pipeline } = require('stream/promises');
 
 const githubRepo = 'zk26/iKeeTeacherTool';
 const giteeRepo = 'ikee002/iKeeTeacherTool';
-const website = 'https://ikee002.top/updates/iKeeTeacherTool/';
 const LATEST_PATH = 'updates/latest.json';
 // 安装包约 1.2GB，上限留足余量
 const MAX_INSTALLER = 3 * 1024 * 1024 * 1024;
@@ -15,6 +14,8 @@ const MAX_INSTALLER = 3 * 1024 * 1024 * 1024;
 const GITHUB_REDIRECTS = ['release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com'];
 const GITEE_REDIRECTS = ['gitee.com', 'gitee-releases.oss-cn-beijing.aliyuncs.com'];
 const MIRROR_REDIRECTS = GITHUB_REDIRECTS.concat(GITEE_REDIRECTS);
+// latest.json 未提供 urls 时的兜底下载基地址（正常情况下不会走到）
+const FALLBACK_ASSETS = 'https://github.com/' + githubRepo + '/releases/download/';
 
 /* 更新源按顺序尝试：先元数据镜像（国内可直连，秒级返回），再官方 API。
    latest.json 由发布 workflow 自动生成，多个 CDN 分发同一份内容；
@@ -24,28 +25,21 @@ const sources = [
     name: 'jsDelivr',
     kind: 'latest',
     metadata: 'https://fastly.jsdelivr.net/gh/' + githubRepo + '@main/' + LATEST_PATH,
-    assets: website,
+    assets: FALLBACK_ASSETS,
     redirects: MIRROR_REDIRECTS
   },
   {
     name: '国内镜像 A',
     kind: 'latest',
     metadata: 'https://jsd.onmicrosoft.cn/gh/' + githubRepo + '@main/' + LATEST_PATH,
-    assets: website,
+    assets: FALLBACK_ASSETS,
     redirects: MIRROR_REDIRECTS
   },
   {
     name: '国内镜像 B',
     kind: 'latest',
     metadata: 'https://cdn.jsdmirror.com/gh/' + githubRepo + '@main/' + LATEST_PATH,
-    assets: website,
-    redirects: MIRROR_REDIRECTS
-  },
-  {
-    name: '官网',
-    kind: 'latest',
-    metadata: website + 'latest.json',
-    assets: website,
+    assets: FALLBACK_ASSETS,
     redirects: MIRROR_REDIRECTS
   },
   {

@@ -1,23 +1,23 @@
 {
-  "version": "3.1.2",
-  "tag_name": "v3.1.2",
-  "published_at": "2026-12-11T02:35:34Z",
-  "notes": "## v3.1.2 更新内容\n\n### 自动更新源重构\n- 更新源扩展为 6 个，按顺序尝试、任一可用即可：\n  1. jsDelivr CDN 镜像\n  2. 国内镜像 A（jsd.onmicrosoft.cn）\n  3. 国内镜像 B（cdn.jsdmirror.com）\n  4. 官网 `ikee002.top/updates/iKeeTeacherTool/latest.json`\n  5. GitHub Releases API\n  6. Gitee Releases API\n- 某个镜像因缓存返回旧版本时，客户端会自动继续检查下一个源，不会误报已是最新\n- 下载地址支持多镜像回落，单个地址失败自动换下一个\n\n### 修复\n- 修复更新包大小上限（512MB）小于实际安装包（约 1.2GB）导致下载必然失败的问题，上限提升至 3GB\n- 修复 Gitee 源资产地址匹配规则，兼容 releases/download 路径\n\n### 新增\n- 发布时自动生成 `updates/latest.json`（版本、说明、SHA-256、多镜像下载地址），无需手工维护\n\n### 文档\n- README 更新版本号、下载文件名，新增「自动更新」源说明表与常见问题\n\n> 注意：v3.1.1 及更早版本的更新模块存在 512MB 上限，无法自动下载本版本。请手动下载安装一次，之后自动更新恢复正常。",
+  "version": "3.1.3",
+  "tag_name": "v3.1.3",
+  "published_at": "2026-12-11T00:00:00Z",
+  "notes": "移除更新源中的官网（ikee002.top）项，更新链精简为 5 个源：jsDelivr、国内镜像 A、国内镜像 B、GitHub、Gitee。\n\nREADME 同步更新更新源说明。",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.1.2.exe",
-      "size": 1228688969,
-      "sha256": "7a8f8670bf6b41c0cb403ae77344a92698b457c1764e039ab8fabad2a2fdada7",
+      "name": "iKeeTeacherTool.Setup.3.1.3.exe",
+      "size": 1228688810,
+      "sha256": "4fce0a5fe91995045961e330850ad841a3338bfa193f98b83e5cc301ceafe00c",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.1.2.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.1.3.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe.sha256"
       ]
     }
   ]

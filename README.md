@@ -53,9 +53,8 @@
 | 1 | jsDelivr | `updates/latest.json` 的 CDN 镜像 |
 | 2 | 国内镜像 A | jsDelivr 国内反代（jsd.onmicrosoft.cn） |
 | 3 | 国内镜像 B | jsDelivr 国内反代（cdn.jsdmirror.com） |
-| 4 | 官网 | `ikee002.top/updates/iKeeTeacherTool/latest.json` |
-| 5 | GitHub | Releases API（权威源） |
-| 6 | Gitee | Releases API（ikee002 镜像） |
+| 4 | GitHub | Releases API（权威源） |
+| 5 | Gitee | Releases API（ikee002 镜像） |
 
 - `updates/latest.json` 由发布 workflow 自动生成并提交，包含版本号、更新说明、安装包 SHA-256 与多镜像下载地址
 - 下载后强制校验 SHA-256，校验不通过直接丢弃，不会执行任何未经验证的文件
