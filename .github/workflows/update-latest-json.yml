@@ -32,14 +32,19 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          for i in 1 2 3 4 5; do
-            gh api "repos/$REPO/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
-            if jq -e '[.assets[] | select(.digest != null and .digest != "")] | length > 0' "$RUNNER_TEMP/release.json" > /dev/null; then
-              echo "资产摘要已就绪"
+          for i in $(seq 1 30); do
+            gh api "repos/$REPO/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" || true
+            COUNT=$(jq '[.assets[]? | select(.name | test("(?i)^ikeeteachertool.*\\.exe$")) | select(.digest != null and .digest != "")] | length' "$RUNNER_TEMP/release.json" 2>/dev/null || echo 0)
+            if [ "${COUNT:-0}" -ge 1 ]; then
+              echo "安装包与摘要已就绪"
               break
             fi
-            echo "第 $i 次等待资产摘要…"
-            sleep 10
+            if [ "$i" -eq 30 ]; then
+              echo "等待安装包上传超时（10 分钟）"
+              exit 1
+            fi
+            echo "第 $i 次等待安装包上传…"
+            sleep 20
           done
 
       - name: 生成 updates/latest.json
