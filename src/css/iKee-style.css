@@ -169,7 +169,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 ::-webkit-scrollbar-thumb:active{background:var(--accent);background-clip:padding-box;}
 ::-webkit-scrollbar-corner{background:transparent;}
 /* ===== 班级事务：上两框 + 下大框 ===== */
-.affairs-top{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-bottom:0;}
+.affairs-top{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-bottom:0;}
+.affairs-top .card{display:flex;flex-direction:column;}
+#todoList,#shotList{flex:1;}
 .affairs-top .card,.affairs-bottom .card{margin-bottom:0;}
 .affairs-bottom{margin-top:16px;}
 .affairs-top .affairs-panel,.affairs-bottom .affairs-panel{margin-bottom:0;}
