@@ -114,7 +114,7 @@ function onSettingAiToggle(on) {
   showAiStartupModal();
 }
 
-/* AI 启动检查清单弹窗：逐项启动并打勾，全部 ✅ 才允许使用 */
+/* AI 启动检查清单弹窗：逐项启动并打勾，全部 ✅ 才允许使用；失败项可单独重试 */
 function showAiStartupModal() {
   var items = [
     { key: 'module', label: '本地推理组件（node-llama-cpp）' },
@@ -125,35 +125,80 @@ function showAiStartupModal() {
     + '<p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;">正在逐项检查并启动所需组件，<b>全部完成后开关才会打开</b>：</p>'
     + '<div class="ai-check-list">'
     + items.map(function(it) {
-      return '<div class="ai-check-item" id="aic_' + it.key + '"><span class="ai-check-icon" id="aici_' + it.key + '">⏳</span><div class="ai-check-body"><div class="ai-check-label">' + it.label + '</div><div class="ai-check-reason" id="aicr_' + it.key + '">检查中…</div></div></div>';
+      return '<div class="ai-check-item" id="aic_' + it.key + '"><span class="ai-check-icon" id="aici_' + it.key + '">⏳</span><div class="ai-check-body"><div class="ai-check-label">' + it.label + '</div><div class="ai-check-reason" id="aicr_' + it.key + '">检查中…</div></div><button class="ai-check-retry" id="aicb_' + it.key + '" style="display:none;" onclick="retryAiCheckStep(\'' + it.key + '\')">↻ 重试</button></div>';
     }).join('')
     + '</div>'
     + '<div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
   openModal(h);
+  applyAiVerifyResult();
+}
+
+function applyAiVerifyResult() {
+  var stepOk = {};
   ikee.aiVerify().then(function(res) {
     (res && res.steps || []).forEach(function(s) {
+      stepOk[s.key] = s.ok;
       var icon = document.getElementById('aici_' + s.key);
       var reason = document.getElementById('aicr_' + s.key);
       var item = document.getElementById('aic_' + s.key);
+      var retry = document.getElementById('aicb_' + s.key);
       if (icon) icon.textContent = s.ok ? '✅' : '❌';
-      if (item) item.classList.add(s.ok ? 'ok' : 'fail');
+      if (item) { item.classList.remove('ok', 'fail'); item.classList.add(s.ok ? 'ok' : 'fail'); }
+      if (retry) retry.style.display = s.ok ? 'none' : '';
       if (reason) reason.textContent = s.ok ? '完成' : (s.reason || '未通过');
     });
-    if (res && res.allOk) {
-      APP_SETTINGS.aiEnabled = true;
-      saveAppSettings();
-      syncSettingsUI();
-      refreshAiSettingState();
-      showToast('✅ 本地 AI 已就绪，可以使用超级小助手了');
-    } else {
-      syncSettingsUI();
-      refreshAiSettingState();
-      showToast('❌ 本机暂不满足运行条件，开关未打开');
-    }
+    finishAiVerify(!!(res && res.allOk), stepOk);
   }).catch(function() {
+    showToast('检查失败，请重试');
+  });
+}
+
+function finishAiVerify(allOk, stepOk) {
+  syncSettingsUI();
+  refreshAiSettingState();
+  if (allOk) {
+    APP_SETTINGS.aiEnabled = true;
+    saveAppSettings();
     syncSettingsUI();
     refreshAiSettingState();
-    showToast('检查失败，请重试');
+    showToast('✅ 本地 AI 已就绪，可以使用超级小助手了');
+  } else {
+    showToast('❌ 本机暂不满足运行条件，可对失败项单独重试');
+  }
+}
+
+/* 单项重试：只重新检查该步骤，成功后若全部通过则打开开关 */
+function retryAiCheckStep(key) {
+  var icon = document.getElementById('aici_' + key);
+  var reason = document.getElementById('aicr_' + key);
+  var item = document.getElementById('aic_' + key);
+  var retry = document.getElementById('aicb_' + key);
+  if (icon) icon.textContent = '⏳';
+  if (reason) reason.textContent = '检查中…';
+  if (item) item.classList.remove('ok', 'fail');
+  if (retry) retry.style.display = 'none';
+  ikee.aiVerifyStep(key).then(function(res) {
+    var ok = !!(res && res.ok);
+    if (icon) icon.textContent = ok ? '✅' : '❌';
+    if (item) item.classList.add(ok ? 'ok' : 'fail');
+    if (retry) retry.style.display = ok ? 'none' : '';
+    if (reason) reason.textContent = ok ? '完成' : (res && res.reason || '未通过');
+    if (!ok) return;
+    // 该项通过后，检查清单里其余项是否也已全部 ✅
+    var pending = ['module', 'model', 'load'].filter(function(k) {
+      if (k === key) return false;
+      var ic = document.getElementById('aici_' + k);
+      return !ic || ic.textContent !== '✅';
+    });
+    if (!pending.length) { finishAiVerify(true); return; }
+    // 其余未通过的项若是被该项依赖所致，连带自动重查一次
+    if (key === 'module' || key === 'model') {
+      if (pending.indexOf('load') >= 0) retryAiCheckStep('load');
+    }
+  }).catch(function() {
+    if (icon) icon.textContent = '❌';
+    if (reason) reason.textContent = '检查失败';
+    if (retry) retry.style.display = '';
   });
 }
 

@@ -786,6 +786,33 @@ function registerIpc() {
     steps.push({ key: 'load', ok: loadOk, label: '模型加载与自检', reason: loadOk ? '' : loadReason });
     return { steps, allOk: steps.every(s => s.ok) };
   });
+  // 单项重试：自检清单中失败项可单独重新检查
+  ipcMain.handle('ikee:ai-verify-step', async function(event, key) {
+    if (key === 'module') {
+      const ok = aiLlamaInstalled();
+      return { ok, reason: ok ? '' : '未找到推理组件，请重新安装完整版' };
+    }
+    if (key === 'model') {
+      const f = aiModelFile();
+      return { ok: !!f, reason: f ? '' : '未找到模型文件，请确认安装完整版' };
+    }
+    if (key === 'load') {
+      const f = aiModelFile();
+      if (!aiLlamaInstalled()) return { ok: false, reason: '推理组件未就绪' };
+      if (!f) return { ok: false, reason: '未找到模型文件，无法加载' };
+      try {
+        if (!_aiModel) {
+          if (!_aiIniting) _aiIniting = initAiModel(f).finally(() => { _aiIniting = null; });
+          await _aiIniting;
+        }
+        return { ok: true, reason: '' };
+      } catch (err) {
+        _aiModel = null;
+        return { ok: false, reason: '模型加载失败：' + (err && err.message ? err.message : '未知错误') };
+      }
+    }
+    return { ok: false, reason: '未知检查项' };
+  });
   ipcMain.handle('ikee:ai-chat', async function(e, payload) {
     const prompt = payload && typeof payload.prompt === 'string' ? payload.prompt.slice(0, 4000) : '';
     if (!prompt) return { ok: false, error: '问题内容为空' };
@@ -904,7 +931,9 @@ async function aiServiceChat(prompt) {
 }
 
 async function initAiModel(modelFile) {
-  const llama = await loadAiLlama();
+  // node-llama-cpp v3：先 getLlama() 拿到实例，才能 loadModel（v2 才是直接 llama.loadModel）
+  const mod = await loadAiLlama();
+  const llama = typeof mod.getLlama === 'function' ? await mod.getLlama() : mod;
   const model = await llama.loadModel({ modelPath: modelFile });
   const context = await model.createContext();
   _aiModel = { model, context };

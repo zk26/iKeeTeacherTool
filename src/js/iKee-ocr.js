@@ -277,7 +277,7 @@ function showRosterPreview(records) {
   });
   window._rosterRecords = records.map(function(r, i) {
     var dup = (r.idcard && existIds[r.idcard.toUpperCase()]) || (r.no && existNos[r.no]);
-    return { name: r.name || '', no: r.no || '', gender: r.gender || '男', idcard: r.idcard || '', phone: r.phone || '', dup: !!dup };
+    return { name: r.name || '', no: r.no || '', gender: r.gender || '', idcard: r.idcard || '', phone: r.phone || '', dup: !!dup };
   });
   var h = '<h3>📷 花名册识别结果</h3>'
     + '<p style="color:var(--text2);font-size:13px;margin-bottom:12px;">识别到 <b style="color:var(--accent);">' + records.length + '</b> 名学生。灰色"已存在"的默认不导入；可修改任意内容后导入。</p>'
@@ -295,7 +295,7 @@ function showRosterPreview(records) {
       + '<td style="padding:4px;text-align:center;"><input type="checkbox" class="roster-check" data-i="' + i + '"' + (r.dup ? '' : ' checked') + ' onchange="onRosterCheckChange(this)"></td>'
       + '<td style="padding:3px;"><input type="text" class="roster-name" data-i="' + i + '" value="' + esc(r.name) + '" style="width:70px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:inherit;"' + (r.name ? '' : ' placeholder="待补充"') + '></td>'
       + '<td style="padding:3px;"><input type="text" class="roster-no" data-i="' + i + '" value="' + esc(r.no) + '" style="width:80px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:inherit;"></td>'
-      + '<td style="padding:3px;text-align:center;"><select class="roster-gender" data-i="' + i + '" style="padding:4px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:inherit;"><option' + (r.gender === '男' ? ' selected' : '') + '>男</option><option' + (r.gender === '女' ? ' selected' : '') + '>女</option></select></td>'
+      + '<td style="padding:3px;text-align:center;"><select class="roster-gender" data-i="' + i + '" style="padding:4px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:inherit;"><option value=""' + (r.gender !== '男' && r.gender !== '女' ? ' selected' : '') + '>未填</option><option' + (r.gender === '男' ? ' selected' : '') + '>男</option><option' + (r.gender === '女' ? ' selected' : '') + '>女</option></select></td>'
       + '<td style="padding:3px;"><input type="text" class="roster-idcard" data-i="' + i + '" value="' + esc(r.idcard) + '" style="width:150px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:inherit;"></td>'
       + '<td style="padding:3px;"><input type="text" class="roster-phone" data-i="' + i + '" value="' + esc(r.phone) + '" style="width:110px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-family:inherit;"></td>'
       + '</tr>';
@@ -341,7 +341,7 @@ function importRosterStudents() {
       id: uid(),
       studentNo: noInput ? noInput.value.trim() : '',
       name: name,
-      gender: genderInput ? genderInput.value : '男',
+      gender: genderInput ? genderInput.value : '',
       grade: '',
       idCard: idcardInput ? idcardInput.value.trim().toUpperCase() : '',
       phone: phoneInput ? phoneInput.value.trim() : '',
