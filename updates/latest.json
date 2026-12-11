@@ -1,0 +1,24 @@
+{
+  "version": "3.1.2",
+  "tag_name": "v3.1.2",
+  "published_at": "2026-12-11T00:00:00Z",
+  "notes": "更新源重构：新增 jsDelivr 与国内多个 CDN 镜像（jsd.onmicrosoft.cn、cdn.jsdmirror.com），官网、GitHub、Gitee 一并作为回落源。\n\n修复：更新包大小上限从 512MB 提升到 3GB，解决约 1.2GB 安装包下载必然失败的问题。\n\n新增：发布时自动生成 updates/latest.json（含版本、说明、SHA-256 与多镜像下载地址）。\n\n文档：README 补充自动更新源说明与常见问题。",
+  "assets": [
+    {
+      "name": "iKeeTeacherTool.Setup.3.1.2.exe",
+      "size": 1228688969,
+      "sha256": "7a8f8670bf6b41c0cb403ae77344a92698b457c1764e039ab8fabad2a2fdada7",
+      "urls": [
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe"
+      ]
+    },
+    {
+      "name": "iKeeTeacherTool.Setup.3.1.2.exe.sha256",
+      "urls": [
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.2/iKeeTeacherTool.Setup.3.1.2.exe.sha256"
+      ]
+    }
+  ]
+}

@@ -8,19 +8,59 @@ const { pipeline } = require('stream/promises');
 const githubRepo = 'zk26/iKeeTeacherTool';
 const giteeRepo = 'ikee002/iKeeTeacherTool';
 const website = 'https://ikee002.top/updates/iKeeTeacherTool/';
+const LATEST_PATH = 'updates/latest.json';
+// 安装包约 1.2GB，上限留足余量
+const MAX_INSTALLER = 3 * 1024 * 1024 * 1024;
+
+const GITHUB_REDIRECTS = ['release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com'];
+const GITEE_REDIRECTS = ['gitee.com', 'gitee-releases.oss-cn-beijing.aliyuncs.com'];
+const MIRROR_REDIRECTS = GITHUB_REDIRECTS.concat(GITEE_REDIRECTS);
+
+/* 更新源按顺序尝试：先元数据镜像（国内可直连，秒级返回），再官方 API。
+   latest.json 由发布 workflow 自动生成，多个 CDN 分发同一份内容；
+   某个镜像因缓存返回旧版本时，客户端会自动继续检查下一个源。 */
 const sources = [
   {
+    name: 'jsDelivr',
+    kind: 'latest',
+    metadata: 'https://fastly.jsdelivr.net/gh/' + githubRepo + '@main/' + LATEST_PATH,
+    assets: website,
+    redirects: MIRROR_REDIRECTS
+  },
+  {
+    name: '国内镜像 A',
+    kind: 'latest',
+    metadata: 'https://jsd.onmicrosoft.cn/gh/' + githubRepo + '@main/' + LATEST_PATH,
+    assets: website,
+    redirects: MIRROR_REDIRECTS
+  },
+  {
+    name: '国内镜像 B',
+    kind: 'latest',
+    metadata: 'https://cdn.jsdmirror.com/gh/' + githubRepo + '@main/' + LATEST_PATH,
+    assets: website,
+    redirects: MIRROR_REDIRECTS
+  },
+  {
+    name: '官网',
+    kind: 'latest',
+    metadata: website + 'latest.json',
+    assets: website,
+    redirects: MIRROR_REDIRECTS
+  },
+  {
     name: 'GitHub',
+    kind: 'github',
     metadata: 'https://api.github.com/repos/' + githubRepo + '/releases?per_page=10',
     assets: 'https://github.com/' + githubRepo + '/releases/download/',
-    redirects: ['release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com']
+    redirects: GITHUB_REDIRECTS
   },
-  { name: '官网', metadata: website + 'latest.json', assets: website, redirects: [] },
   {
     name: 'Gitee',
+    kind: 'gitee',
     metadata: 'https://gitee.com/api/v5/repos/' + giteeRepo + '/releases',
     assets: 'https://gitee.com/' + giteeRepo + '/releases/download/',
-    redirects: ['gitee.com', 'gitee-releases.oss-cn-beijing.aliyuncs.com']
+    redirects: GITEE_REDIRECTS
   }
 ];
 
@@ -47,6 +87,41 @@ function digest(value) {
   return match ? match[1].toLowerCase() : '';
 }
 
+function parseUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.port && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/* 单个资产的候选下载地址：latest.json 的 urls 数组优先，官方 API 的 browser_download_url 次之，最后按源规则拼接 */
+function assetUrls(source, tag, asset) {
+  const urls = [];
+  const push = value => {
+    const url = parseUrl(value);
+    if (url && urls.indexOf(url.href) < 0) urls.push(url.href);
+  };
+  if (Array.isArray(asset.urls)) asset.urls.forEach(push);
+  const published = typeof asset.browser_download_url === 'string' ? parseUrl(asset.browser_download_url) : null;
+  if (published) {
+    if (source.kind === 'github') {
+      if (published.origin === 'https://github.com' && published.pathname.startsWith('/' + githubRepo + '/releases/download/')) push(published.href);
+    } else if (source.kind === 'gitee') {
+      if (published.origin === 'https://gitee.com' && (published.pathname.startsWith('/' + giteeRepo + '/attach_files/') ||
+          published.pathname.startsWith('/' + giteeRepo + '/releases/download/'))) push(published.href);
+    } else {
+      push(published.href);
+    }
+  }
+  if (!urls.length) {
+    const base = source.kind === 'latest' ? source.assets : source.assets + encodeURIComponent(tag) + '/';
+    push(base + encodeURIComponent(asset.name));
+  }
+  return urls;
+}
+
 function releaseInfo(source, release) {
   const tag = String(release.tag_name || release.version || '');
   const parts = versionParts(tag);
@@ -56,30 +131,20 @@ function releaseInfo(source, release) {
   const asset = assets.find(item => item && isInstaller(item.name, version));
   if (!asset) return null;
 
-  const base = source === sources[1] ? source.assets : source.assets + encodeURIComponent(tag) + '/';
-  const publishedUrl = typeof asset.browser_download_url === 'string' ? new URL(asset.browser_download_url) : null;
-  const githubAsset = source === sources[0] && publishedUrl && publishedUrl.origin === 'https://github.com' &&
-    publishedUrl.pathname.startsWith('/' + githubRepo + '/releases/download/');
-  const giteeAttachment = source === sources[2] && publishedUrl && publishedUrl.origin === 'https://gitee.com' &&
-    publishedUrl.pathname.startsWith('/' + giteeRepo + '/attach_files/');
-  const assetUrl = githubAsset || giteeAttachment ? publishedUrl.href : base + encodeURIComponent(asset.name);
-  const sidecar = assets.find(item => item && item.name === asset.name + '.sha256');
-  const sidecarUrl = sidecar && typeof sidecar.browser_download_url === 'string'
-    ? new URL(sidecar.browser_download_url) : null;
-  const checksumUrl = sidecarUrl && sidecarUrl.protocol === 'https:' &&
-    (source === sources[2]
-      ? sidecarUrl.origin === 'https://gitee.com' && sidecarUrl.pathname.startsWith('/' + giteeRepo + '/attach_files/')
-      : source === sources[0]
-        ? sidecarUrl.origin === 'https://github.com' && sidecarUrl.pathname.startsWith('/' + githubRepo + '/releases/download/')
-        : sidecarUrl.origin === new URL(source.assets).origin && sidecarUrl.pathname.startsWith(new URL(source.assets).pathname))
-    ? sidecarUrl.href : base + encodeURIComponent(asset.name + '.sha256');
+  const urls = assetUrls(source, tag, asset);
+  if (!urls.length) throw new Error('安装包下载地址无效');
+
+  const base = source.kind === 'latest' ? source.assets : source.assets + encodeURIComponent(tag) + '/';
+  const sidecar = assets.find(item => item && (item.name === asset.name + '.sha256' || item.name === asset.name + '.sha256.txt'));
+  const sidecarUrl = sidecar && typeof sidecar.browser_download_url === 'string' ? parseUrl(sidecar.browser_download_url) : null;
+  const checksumUrl = sidecarUrl ? sidecarUrl.href : base + encodeURIComponent(asset.name + '.sha256');
   const sha256 = digest(asset.digest || asset.sha256);
   if (!sha256 && !sidecar) throw new Error('缺少安装包 SHA-256');
   return {
     source,
     version,
     notes: String(release.body || release.notes || '').slice(0, 3000),
-    assetUrl,
+    urls,
     checksumUrl,
     sha256
   };
@@ -129,7 +194,7 @@ function createUpdater(fetch, currentVersion, updateStatus) {
 
   async function findRelease(source, wantedVersion) {
     const data = JSON.parse(await readText(source.metadata, null, 1024 * 1024));
-    const releases = source === sources[1] && data && data.version ? [data] : data;
+    const releases = source.kind === 'latest' && data && data.version ? [data] : data;
     if (!Array.isArray(releases)) throw new Error('更新源返回格式无效');
     let unusable = false;
     const updates = [];
@@ -168,11 +233,9 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     return null;
   }
 
-  async function downloadAsset(release, folder) {
-    const expected = release.sha256 || digest(await readText(release.checksumUrl, release.source, 4096));
-    if (!expected) throw new Error('安装包 SHA-256 无效');
-    const response = await request(release.assetUrl, release.source, AbortSignal.timeout(20 * 60 * 1000));
-    const limit = 512 * 1024 * 1024;
+  async function fetchInstaller(release, url, expected, partial, folder) {
+    updateStatus('正在从 ' + release.source.name + ' 下载更新…');
+    const response = await request(url, release.source, AbortSignal.timeout(30 * 60 * 1000));
     const hash = createHash('sha256');
     const total = Number(response.headers.get('content-length'));
     let bytes = 0;
@@ -180,7 +243,7 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     const meter = new Transform({
       transform(chunk, encoding, callback) {
         bytes += chunk.length;
-        if (bytes > limit) return callback(new Error('安装包超出大小限制'));
+        if (bytes > MAX_INSTALLER) return callback(new Error('安装包超出大小限制'));
         hash.update(chunk);
         const percent = total > 0 ? Math.min(99, Math.floor(bytes * 100 / total)) : null;
         if (percent !== progress && (percent === null || percent >= progress + 1)) {
@@ -191,12 +254,27 @@ function createUpdater(fetch, currentVersion, updateStatus) {
         callback(null, chunk);
       }
     });
-    const partial = path.join(folder, 'installer.part');
-    await pipeline(Readable.fromWeb(response.body), meter, fs.createWriteStream(partial, { flags: 'wx' }));
+    await pipeline(Readable.fromWeb(response.body), meter, fs.createWriteStream(partial, { flags: 'w' }));
     if (hash.digest('hex') !== expected) throw new Error('安装包 SHA-256 校验失败');
     const file = path.join(folder, 'installer.exe');
     await fs.promises.rename(partial, file);
     return { file, folder };
+  }
+
+  async function downloadAsset(release, folder) {
+    const expected = release.sha256 || digest(await readText(release.checksumUrl, release.source, 4096));
+    if (!expected) throw new Error('安装包 SHA-256 无效');
+    const partial = path.join(folder, 'installer.part');
+    let failure;
+    for (const url of release.urls) {
+      try {
+        return await fetchInstaller(release, url, expected, partial, folder);
+      } catch (error) {
+        failure = error;
+        await fs.promises.rm(partial, { force: true });
+      }
+    }
+    throw new Error('安装包下载失败' + (failure ? '：' + failure.message : ''));
   }
 
   async function downloadWithFallback(selected) {
