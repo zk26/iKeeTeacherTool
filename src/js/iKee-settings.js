@@ -9,7 +9,12 @@ function loadAppSettings() {
   if (a !== undefined && a !== null) APP_SETTINGS.aiEnabled = !!a;
   if (hasBridge() && ikee.settingsGet) {
     ikee.settingsGet().then(function(s) {
-      if (s && s.closeAction) { APP_SETTINGS.closeAction = s.closeAction; syncSettingsUI(); }
+      if (s) {
+        if (s.closeAction) { APP_SETTINGS.closeAction = s.closeAction; }
+        if (typeof s.aiEnabled === 'boolean') { APP_SETTINGS.aiEnabled = s.aiEnabled; }
+        syncSettingsUI();
+        if (typeof refreshAiSettingState === 'function') refreshAiSettingState();
+      }
     }).catch(function() {});
   }
 }
@@ -17,6 +22,9 @@ function loadAppSettings() {
 function saveAppSettings() {
   metaSet('setting_notify', APP_SETTINGS.notify);
   metaSet('setting_aiEnabled', APP_SETTINGS.aiEnabled);
+  if (hasBridge() && ikee.settingsSet) {
+    ikee.settingsSet({ aiEnabled: APP_SETTINGS.aiEnabled }).catch(function() {});
+  }
 }
 
 function settingsNotifyEnabled() { return APP_SETTINGS.notify; }
@@ -86,11 +94,67 @@ function onSettingNotifyToggle(on) {
 }
 
 function onSettingAiToggle(on) {
-  APP_SETTINGS.aiEnabled = on;
+  var sw = document.getElementById('setAiEnabled');
+  if (!on) {
+    APP_SETTINGS.aiEnabled = false;
+    saveAppSettings();
+    refreshAiSettingState();
+    showToast('本地模型已关闭');
+    return;
+  }
+  // 开启前先跑启动自检，全部通过才真正打开开关
+  if (!hasBridge() || !ikee.aiVerify) {
+    if (sw) sw.checked = false;
+    showToast('当前环境不支持本地 AI');
+    return;
+  }
+  APP_SETTINGS.aiEnabled = false;
   saveAppSettings();
-  refreshAiSettingState();
-  if (typeof initAssistantPage === 'function' && document.getElementById('page-assistant') && document.getElementById('page-assistant').classList.contains('active')) initAssistantPage();
-  showToast(on ? '本地模型已开启' : '本地模型已关闭');
+  if (sw) sw.checked = false;
+  showAiStartupModal();
+}
+
+/* AI 启动检查清单弹窗：逐项启动并打勾，全部 ✅ 才允许使用 */
+function showAiStartupModal() {
+  var items = [
+    { key: 'module', label: '本地推理组件（node-llama-cpp）' },
+    { key: 'model', label: '模型文件（Qwen3-1.7B GGUF）' },
+    { key: 'load', label: '模型加载与自检（首次需数秒）' }
+  ];
+  var h = '<h3>🤖 正在启动本地 AI</h3>'
+    + '<p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;">正在逐项检查并启动所需组件，<b>全部完成后开关才会打开</b>：</p>'
+    + '<div class="ai-check-list">'
+    + items.map(function(it) {
+      return '<div class="ai-check-item" id="aic_' + it.key + '"><span class="ai-check-icon" id="aici_' + it.key + '">⏳</span><div class="ai-check-body"><div class="ai-check-label">' + it.label + '</div><div class="ai-check-reason" id="aicr_' + it.key + '">检查中…</div></div></div>';
+    }).join('')
+    + '</div>'
+    + '<div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button></div>';
+  openModal(h);
+  ikee.aiVerify().then(function(res) {
+    (res && res.steps || []).forEach(function(s) {
+      var icon = document.getElementById('aici_' + s.key);
+      var reason = document.getElementById('aicr_' + s.key);
+      var item = document.getElementById('aic_' + s.key);
+      if (icon) icon.textContent = s.ok ? '✅' : '❌';
+      if (item) item.classList.add(s.ok ? 'ok' : 'fail');
+      if (reason) reason.textContent = s.ok ? '完成' : (s.reason || '未通过');
+    });
+    if (res && res.allOk) {
+      APP_SETTINGS.aiEnabled = true;
+      saveAppSettings();
+      syncSettingsUI();
+      refreshAiSettingState();
+      showToast('✅ 本地 AI 已就绪，可以使用超级小助手了');
+    } else {
+      syncSettingsUI();
+      refreshAiSettingState();
+      showToast('❌ 本机暂不满足运行条件，开关未打开');
+    }
+  }).catch(function() {
+    syncSettingsUI();
+    refreshAiSettingState();
+    showToast('检查失败，请重试');
+  });
 }
 
 function onSettingCloseAction(action) {

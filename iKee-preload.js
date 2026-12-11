@@ -51,5 +51,6 @@ contextBridge.exposeInMainWorld('ikee', {
   settingsSet: function(patch) { return ipcRenderer.invoke('ikee:settings-set', patch); },
 
   aiStatus: function(opts) { return ipcRenderer.invoke('ikee:ai-status', opts); },
+  aiVerify: function() { return ipcRenderer.invoke('ikee:ai-verify'); },
   aiChat: function(payload) { return ipcRenderer.invoke('ikee:ai-chat', payload); }
 });

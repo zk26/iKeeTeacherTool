@@ -161,7 +161,22 @@ function sendAssistantMessage() {
   var text = input ? input.value.trim() : '';
   if (!text) { showToast('请输入问题'); return; }
   if (!_aiStatus || !_aiStatus.available) {
-    showToast((_aiStatus && _aiStatus.reason) || '本地模型不可用，请先在设置中开启。');
+    // 状态可能已过期（如刚在设置中开启），主动重查一次再判断
+    if (hasBridge() && ikee.aiStatus) {
+      showToast('正在检查助手状态…');
+      ikee.aiStatus({}).then(function(st) {
+        _aiStatus = st || _aiStatus;
+        if (_aiStatus && _aiStatus.available) {
+          setAssistantUIEnabled(true);
+          renderChatMessages();
+          showToast('助手已就绪，请再次点击发送');
+        } else {
+          showToast((_aiStatus && _aiStatus.reason) || '本地模型不可用，请先在设置中开启。');
+        }
+      }).catch(function() { showToast('本地模型不可用，请先在设置中开启。'); });
+    } else {
+      showToast('本地模型不可用，请先在设置中开启。');
+    }
     return;
   }
   var s = currentChat();

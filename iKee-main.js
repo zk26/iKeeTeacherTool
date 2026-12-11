@@ -722,6 +722,7 @@ function registerIpc() {
     const s = readAppSettings();
     return {
       closeAction: s.closeAction,
+      aiEnabled: !!s.aiEnabled,
       openAtLogin: isLoginItemEnabled(),
       canSetLoginItem: process.platform === 'win32'
     };
@@ -732,6 +733,9 @@ function registerIpc() {
     let error = null;
     if (patch.closeAction === 'ask' || patch.closeAction === 'minimize' || patch.closeAction === 'exit') {
       s.closeAction = patch.closeAction;
+    }
+    if (typeof patch.aiEnabled === 'boolean') {
+      s.aiEnabled = patch.aiEnabled;
     }
     if (typeof patch.openAtLogin === 'boolean') {
       try {
@@ -745,7 +749,9 @@ function registerIpc() {
   });
 
   ipcMain.handle('ikee:ai-status', function(e, opts) {
-    const aiEnabled = !!(opts && opts.aiEnabled);
+    // 开关状态以主进程 settings.json 为准（渲染进程传递的值仅作兜底）
+    const saved = readAppSettings();
+    const aiEnabled = typeof saved.aiEnabled === 'boolean' ? saved.aiEnabled : !!(opts && opts.aiEnabled);
     const st = aiServiceStatus();
     st.aiEnabled = aiEnabled;
     if (!aiEnabled) {
@@ -753,6 +759,32 @@ function registerIpc() {
       st.reason = '尚未开启本地模型。请在「设置 → AI → 本地模型」中打开开关。';
     }
     return st;
+  });
+  // AI 启动自检：逐项检查组件/模型并真正加载模型，全部通过才允许打开开关
+  ipcMain.handle('ikee:ai-verify', async function() {
+    const steps = [];
+    const hasModule = aiLlamaInstalled();
+    steps.push({ key: 'module', ok: hasModule, label: '本地推理组件（node-llama-cpp）', reason: hasModule ? '' : '未找到推理组件，请重新安装完整版' });
+    const modelFile = aiModelFile();
+    steps.push({ key: 'model', ok: !!modelFile, label: '模型文件（Qwen3-1.7B GGUF）', reason: modelFile ? '' : '未找到模型文件，请确认安装完整版' });
+    let loadOk = false, loadReason = '';
+    if (hasModule && modelFile) {
+      try {
+        if (!_aiModel) {
+          if (!_aiIniting) _aiIniting = initAiModel(modelFile).finally(() => { _aiIniting = null; });
+          await _aiIniting;
+        }
+        loadOk = true;
+      } catch (err) {
+        _aiModel = null;
+        loadOk = false;
+        loadReason = '模型加载失败：' + (err && err.message ? err.message : '未知错误');
+      }
+    } else {
+      loadReason = '前置条件未满足';
+    }
+    steps.push({ key: 'load', ok: loadOk, label: '模型加载与自检', reason: loadOk ? '' : loadReason });
+    return { steps, allOk: steps.every(s => s.ok) };
   });
   ipcMain.handle('ikee:ai-chat', async function(e, payload) {
     const prompt = payload && typeof payload.prompt === 'string' ? payload.prompt.slice(0, 4000) : '';
