@@ -4,6 +4,49 @@ function setOcrStatus(t){var el=document.getElementById('ocrProgressStatus');if(
 function loadTesseract(cb){if(typeof Tesseract!=='undefined'){cb(null);return;}var s=document.createElement('script');s.src='js/vendor/tesseract.min.js';s.onload=function(){cb(null);};s.onerror=function(){cb(new Error('OCR 引擎文件缺失，请重新安装应用'));};document.head.appendChild(s);}
 var _ocrJob = null;
 
+/* 识别前图像预处理：小字截图/照片放大到≥1600px宽（最多4倍），再灰度化+对比度拉伸。
+   Tesseract 对字符高度约30px最敏感，直接识别高分屏小字截图会整页乱码（如姓名被拆成"一和/一人/一全"） */
+function preprocessOcrImage(file) {
+  return new Promise(function(resolve) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function() {
+      URL.revokeObjectURL(url);
+      try {
+        var scale = Math.max(1, Math.min(4, Math.round(1600 / img.naturalWidth)));
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth * scale;
+        c.height = img.naturalHeight * scale;
+        var ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        var d = ctx.getImageData(0, 0, c.width, c.height);
+        var px = d.data, min = 255, max = 0, i, g;
+        for (i = 0; i < px.length; i += 4) {
+          g = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) | 0;
+          px[i] = px[i + 1] = px[i + 2] = g;
+          if (g < min) min = g;
+          if (g > max) max = g;
+        }
+        var range = max - min;
+        if (range > 0 && range < 255) {
+          for (i = 0; i < px.length; i += 4) {
+            g = ((px[i] - min) * 255 / range) | 0;
+            px[i] = px[i + 1] = px[i + 2] = g;
+          }
+        }
+        ctx.putImageData(d, 0, 0);
+        resolve(c);
+      } catch (e) {
+        resolve(file);
+      }
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
 function stopOcrWorker(worker) {
   worker.terminate().catch(function(error){ console.error(error); });
 }
@@ -41,7 +84,8 @@ async function ocrFile(input, cb) {
     });
     if (_ocrJob !== job) return;
 
-    var worker = await Tesseract.createWorker('chi_sim+eng', 1, {
+    // 只用 chi_sim：混入 eng 会把识别失败的汉字输出成拉丁乱码行（如 der/kfest），导致解析丢行
+    var worker = await Tesseract.createWorker('chi_sim', 1, {
       workerPath: 'ocr://localhost/src/js/vendor/tesseract/worker.min.js',
       corePath: 'ocr://localhost/src/js/vendor/tesseract/core',
       langPath: 'ocr://localhost/src/js/vendor/tesseract/lang',
@@ -60,7 +104,7 @@ async function ocrFile(input, cb) {
       return;
     }
     job.worker = worker;
-    var result = await worker.recognize(file);
+    var result = await worker.recognize(await preprocessOcrImage(file));
     text = result.data.text.trim();
   } catch (error) {
     if (finishOcr(job)) showToast('OCR识别失败：' + (error.message || error));
@@ -152,7 +196,18 @@ function parseRosterText(normalized) {
       name = nameMatch[1];
     } else if (!nameMatch && !NOISE.test(line)) {
       var plain = lineForName.match(/^([\u3400-\u9fff·]{2,4})(?=[\s,，;；|]|$)/) || lineForName.match(/(?:^|[\s,，;；|])([\u3400-\u9fff·]{2,4})(?=[\s,，;；|]|$)/);
-      if (plain) name = plain[1];
+      if (plain) {
+        name = plain[1];
+      } else {
+        // OCR 偶尔把名字中某个汉字识别成拉丁字符（如"同 K 生"），按竖栏切分后取栏内汉字合并
+        var segs = lineForName.split('|');
+        for (var si = 0; si < segs.length; si++) {
+          var seg = segs[si].trim();
+          if (!seg || /\d{4,}/.test(seg)) continue;
+          var cjk = (seg.match(/[\u3400-\u9fff·]/g) || []).join('');
+          if (cjk.length >= 2 && cjk.length <= 4 && !NOISE.test(cjk)) { name = cjk; break; }
+        }
+      }
     }
     var no = noMatch ? noMatch[1] : '';
     if (!no) {
