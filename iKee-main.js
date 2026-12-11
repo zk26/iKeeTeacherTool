@@ -515,7 +515,7 @@ function checkForUpdates() {
   if (!updateCheck && !updateState.busy && !idleUpdate) {
     setUpdateState({ status: '正在检查更新…', busy: true, offer: null });
     updateCheck = updater.check().then(offer => {
-      setUpdateState({ status: offer ? '发现新版本 ' + offer.version : '当前没有可用更新', offer, busy: false });
+      setUpdateState({ status: offer ? '发现新版本 ' + offer.version : '已是最新版本 v' + app.getVersion(), offer, busy: false });
     }).catch(error => {
       setUpdateState({ status: error.message, busy: false });
     }).finally(() => { updateCheck = undefined; });

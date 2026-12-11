@@ -36,11 +36,10 @@ function compareVersions(left, right) {
 }
 
 function isInstaller(name, version) {
-  return [
-    'iKeeTeacherTool Setup ' + version + '.exe',
-    'iKeeTeacherTool_v' + version + '_安装程序.exe',
-    'iKeeTeacherTool-' + version + '-x64.exe'
-  ].includes(name);
+  // 归一化匹配：忽略空格/点/下划线等分隔符、Setup/安装程序 等字样差异（gh 上传可能改写文件名）
+  const norm = String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const digits = version.replace(/\./g, '');
+  return norm.indexOf('ikeeteachertool') === 0 && norm.indexOf(digits) >= 0 && norm.lastIndexOf('exe') === norm.length - 3;
 }
 
 function digest(value) {
