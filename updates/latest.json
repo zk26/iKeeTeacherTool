@@ -1,23 +1,23 @@
 {
-  "version": "3.1.3",
-  "tag_name": "v3.1.3",
-  "published_at": "2026-12-11T03:05:23Z",
-  "notes": "## v3.1.3 更新内容\n\n### 调整\n- 移除更新源中的官网（ikee002.top/updates）项，更新链精简为 5 个源：\n  1. jsDelivr CDN 镜像\n  2. 国内镜像 A（jsd.onmicrosoft.cn）\n  3. 国内镜像 B（cdn.jsdmirror.com）\n  4. GitHub Releases API（权威源）\n  5. Gitee Releases API（ikee002 镜像）\n- README 同步更新更新源说明",
+  "version": "3.2.0",
+  "tag_name": "v3.2.0",
+  "published_at": "2026-12-11T03:44:47Z",
+  "notes": "## v3.2.0 更新内容\n\n### 数据保护（重要）\n- 删除学生不再连带丢数据：该生的**考试成绩保留**在考试记录中，**沟通记录保留学生姓名**\n- 成绩明细、编辑考试弹窗会显示已删除学生的分数（灰色标注\"已删除\"）\n- 删除学生时若有成绩/沟通记录，确认弹窗会明确提示\n\n### AI 超级小助手\n- 修复模型加载报错 `llama.loadModel is not a function`（node-llama-cpp v3 需先 getLlama() 取实例）\n- 启动自检清单每一项新增 **重试** 按钮，失败项可单独重试；全部通过后开关自动打开\n\n### 课表\n- 支持周一至周日**七天**完整显示（含周六、周日列）\n- 相邻两节同一天内容相同自动合并为**「连堂」**（跨两节大格显示）\n- 当前正在上课的节次不再显示\"现在\"徽章，改为**课程名加粗加大**高亮\n\n### 多班级看板\n- 「编辑内容」改为编辑**显示的数据项**：可勾选概览卡片显示哪些指标、课表速览显隐，不再误改班级名\n\n### 学生名册\n- 性别改为**可不填**（未填选项），适配只有名单的科任老师\n- 新增 **粘贴导入**：从名单复制粘贴即可批量导入，支持「姓名 / 姓名 性别 / 学号 姓名 性别」，自动去重、实时预览\n\n### 界面\n- 移除侧边栏\"打开新窗口\"按钮；右下角署名「大茂小可 · ikee002.top」点击可直接浏览器打开\n- 关于页第二行\"数据安全 / 运行环境\"两卡片平分整行宽度\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.1.3.exe",
-      "size": 1228688810,
-      "sha256": "4fce0a5fe91995045961e330850ad841a3338bfa193f98b83e5cc301ceafe00c",
+      "name": "iKeeTeacherTool.Setup.3.2.0.exe",
+      "size": 1228691000,
+      "sha256": "801b8411f867a59d840a001f48929527ca84268586cf81a0e93e5716779b6991",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.0/iKeeTeacherTool.Setup.3.2.0.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.0/iKeeTeacherTool.Setup.3.2.0.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.1.3.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.0.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.1.3/iKeeTeacherTool.Setup.3.1.3.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.0/iKeeTeacherTool.Setup.3.2.0.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.0/iKeeTeacherTool.Setup.3.2.0.exe.sha256"
       ]
     }
   ]
