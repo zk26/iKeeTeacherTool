@@ -1,23 +1,16 @@
 {
   "version": "3.2.6",
   "tag_name": "v3.2.6",
-  "published_at": "2026-12-11T09:30:00Z",
-  "notes": "## v3.2.6 更新内容\n\n### 界面优化\n- **侧边栏顺序调整**：系统分类改为 多班级看板 → 超级小助手 → 推送服务 → 数据备份 → 关于\n- **主页待办列表限高**：最多显示约两条，其余滚动查看，主页不再被待办撑长\n- **课程表支持左右滑动**：周一到周日七列完整显示，周日不再被压缩\n- **多处列表限高**：班级事务待办/通知截图两栏、主页今日课表、今日请假名单均增加高度限制，超出部分区域内滚动\n\n### 推送服务\n- **未读消息红点徽章**：不在推送服务页面时收到新数据，侧边栏「推送服务」显示红色计数徽章，进入页面自动清零\n",
+  "published_at": "2026-12-11T09:59:20Z",
+  "notes": "## v3.2.6 更新内容\n\n### 界面优化\n- **侧边栏顺序调整**：系统分类改为 多班级看板 → 超级小助手 → 推送服务 → 数据备份 → 关于\n- **主页待办列表限高**：最多显示约两条，其余滚动查看，主页不再被待办撑长\n- **课程表支持左右滑动**：周一到周日七列完整显示，周日不再被压缩\n- **多处列表限高**：班级事务待办/通知截图两栏、主页今日课表、今日请假名单均增加高度限制，超出部分区域内滚动\n\n### 推送服务\n- **未读消息红点徽章**：不在推送服务页面时收到新数据，侧边栏「推送服务」显示红色计数徽章，进入页面自动清零\n\n---\n\n下载文件：`iKeeTeacherTool.Setup.3.2.6.exe`（约 1.17 GB，含本地离线小助手模型）\nSHA256：`f212ad0950f6c0449ab74a643c86ac4971a25371c8d00667f3bc74f55268826d`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.6.exe",
+      "name": "iKeeTeacherTool-3.2.6-Setup-x64.exe",
       "size": 1228693739,
       "sha256": "f212ad0950f6c0449ab74a643c86ac4971a25371c8d00667f3bc74f55268826d",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe"
-      ]
-    },
-    {
-      "name": "iKeeTeacherTool.Setup.3.2.6.exe.sha256",
-      "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool.Setup.3.2.6.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool-3.2.6-Setup-x64.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.6/iKeeTeacherTool-3.2.6-Setup-x64.exe"
       ]
     }
   ]
