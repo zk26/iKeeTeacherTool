@@ -859,6 +859,7 @@ function isLoginItemEnabled() {
 
 let _aiModel = null; // 初始化成功后的 { model, context } 句柄
 let _aiIniting = null;
+let _aiSeq = null; // 复用的 context sequence，避免每次对话都占用新序列槽
 let _aiLlamaPromise = null;
 
 function aiModelFile() {
@@ -937,14 +938,26 @@ async function initAiModel(modelFile) {
   const model = await llama.loadModel({ modelPath: modelFile });
   const context = await model.createContext();
   _aiModel = { model, context };
+  _aiSeq = null;
 }
 
 async function runAiPrompt(prompt) {
   const { LlamaChatSession } = await loadAiLlama();
-  const session = new LlamaChatSession({ contextSequence: _aiModel.context.getSequence() });
-  // /no_think：Qwen3 的软开关，跳过思考段，直接输出回答
-  const reply = await session.prompt('/no_think ' + prompt, { maxTokens: 512 });
-  return stripThinkSegments(reply);
+  // 复用同一个 context sequence：每次 getSequence() 会占用一个序列槽，
+  // 反复调用会耗尽槽位并报 "No sequences left"
+  if (!_aiSeq) _aiSeq = _aiModel.context.getSequence();
+  const session = new LlamaChatSession({ contextSequence: _aiSeq });
+  try {
+    // /no_think：Qwen3 的软开关，跳过思考段，直接输出回答
+    const reply = await session.prompt('/no_think ' + prompt, { maxTokens: 512 });
+    return stripThinkSegments(reply);
+  } catch (err) {
+    // 上下文写满等情况：重置序列后重试一次
+    try { _aiSeq.reset(); } catch (e) { _aiSeq = null; throw err; }
+    const session2 = new LlamaChatSession({ contextSequence: _aiSeq });
+    const reply = await session2.prompt('/no_think ' + prompt, { maxTokens: 512 });
+    return stripThinkSegments(reply);
+  }
 }
 
 function stripThinkSegments(text) {
