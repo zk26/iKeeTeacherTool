@@ -503,6 +503,7 @@ function readAppVersion() {
 let updater;
 let updateState = { status: '正在检查更新…', offer: null, busy: false };
 let updateFailed = false; // 上次安装/下载失败后允许重试
+let lastOffer = null; // 最近一次发现的更新，下载失败后还原用
 let updateCheck;
 let idleUpdate;
 let updateFlush;
@@ -516,6 +517,7 @@ function checkForUpdates() {
   if (!updateCheck && !updateState.busy && !idleUpdate) {
     setUpdateState({ status: '正在检查更新…', busy: true, offer: null });
     updateCheck = updater.check().then(offer => {
+      if (offer) { lastOffer = offer; updateFailed = false; }
       setUpdateState({ status: offer ? '发现新版本 ' + offer.version : '已是最新版本 v' + app.getVersion(), offer, busy: false });
     }).catch(error => {
       setUpdateState({ status: error.message, busy: false });
@@ -579,7 +581,13 @@ async function installUpdate(waitForIdle) {
     destroyMain();
   } catch (error) {
     updateFailed = true;
-    setUpdateState({ status: '更新未完成：' + error.message, busy: false });
+    // 失败即还原：清掉忙碌状态并恢复“发现新版本”的 offer，用户可重试或重新选择
+    const cancelled = String(error.message || '').indexOf('已取消') >= 0;
+    setUpdateState({
+      status: cancelled ? '已取消下载更新，可重新点击版本号检测更新' : '更新未完成：' + error.message,
+      busy: false,
+      offer: cancelled ? null : lastOffer
+    });
   } finally {
     if (downloaded && !keepInstaller) {
       await fs.promises.rm(downloaded.folder, { recursive: true, force: true }).catch(() => {});
@@ -612,6 +620,11 @@ function registerUpdateIpc() {
         if (isIdle()) void installUpdate(true);
       }, 5000);
     }
+  });
+  ipcMain.handle('ikee:update-cancel', event => {
+    if (!isMainFrame(event)) return false;
+    // 取消当前下载：中止请求、清理临时文件，installUpdate 会捕获“已取消”并还原状态
+    return !!(updater && updater.cancelDownload());
   });
   ipcMain.on('ikee:update-flushed', (event, saved) => {
     if (isMainFrame(event) && updateFlush) updateFlush(saved === true);

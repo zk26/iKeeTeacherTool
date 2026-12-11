@@ -91,14 +91,21 @@ function openUpdateProgressModal(st) {
   openModal('<h3>⏳ 正在更新</h3>'
     + '<p style="font-size:12px;color:var(--text3);margin-bottom:10px;">站内直接更新 · 下载完成后自动安装并重启，请保持网络畅通</p>'
     + '<pre class="update-notes" id="updLive">' + esc(st || '准备中…') + '</pre>'
-    + '<div class="modal-actions"><button class="btn" onclick="closeUpdateProgress()">后台运行</button></div>');
+    + '<div class="modal-actions"><button class="btn" onclick="cancelUpdateModal()">取消下载</button>'
+    + '<button class="btn" onclick="closeUpdateProgress()">后台运行</button></div>');
   updModalOpen = true;
+}
+
+function cancelUpdateModal() {
+  updModalOpen = false;
+  closeModal();
+  if (hasBridge() && ikee.cancelUpdate) ikee.cancelUpdate().catch(() => {});
 }
 
 function openUpdateFailModal(st) {
   openModal('<h3>⚠️ 更新未完成</h3>'
     + '<pre class="update-notes">' + esc(st) + '</pre>'
-    + '<p style="font-size:12px;color:var(--text3);margin-bottom:8px;">多为网络波动导致下载中断，可重试（已下载的部分不会浪费，会自动换源续传）。</p>'
+    + '<p style="font-size:12px;color:var(--text3);margin-bottom:8px;">多为网络波动或受限导致下载中断，可重试（会自动尝试其他下载源），多次失败建议稍后重试。</p>'
     + '<div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button>'
     + '<button class="btn btn-primary" onclick="retryUpdateModal()">↻ 重试下载</button></div>');
   updModalOpen = true;

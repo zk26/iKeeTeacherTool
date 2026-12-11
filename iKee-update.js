@@ -148,6 +148,8 @@ function createUpdater(fetch, currentVersion, updateStatus) {
   let candidate;
   let checking;
   let work;
+  let activeDownload; // 当前下载的 AbortController + 流引用，用于取消
+  let cancelled = false; // 用户取消后不再尝试后续地址/源
 
   async function request(url, source, signal) {
     for (let redirect = 0; redirect < 5; redirect++) {
@@ -233,30 +235,61 @@ function createUpdater(fetch, currentVersion, updateStatus) {
 
   async function fetchInstaller(release, url, expected, partial, folder) {
     updateStatus('正在从 ' + release.source.name + ' 下载更新…');
-    const response = await request(url, release.source, AbortSignal.timeout(30 * 60 * 1000));
-    const hash = createHash('sha256');
-    const total = Number(response.headers.get('content-length'));
-    let bytes = 0;
-    let progress = -1;
-    const meter = new Transform({
-      transform(chunk, encoding, callback) {
-        bytes += chunk.length;
-        if (bytes > MAX_INSTALLER) return callback(new Error('安装包超出大小限制'));
-        hash.update(chunk);
-        const percent = total > 0 ? Math.min(99, Math.floor(bytes * 100 / total)) : null;
-        if (percent !== progress && (percent === null || percent >= progress + 1)) {
-          progress = percent;
-          updateStatus(percent === null ? '正在从 ' + release.source.name + ' 下载更新…' :
-            '正在从 ' + release.source.name + ' 下载更新 · ' + percent + '%');
-        }
-        callback(null, chunk);
+    const controller = new AbortController();
+    const overall = AbortSignal.timeout(30 * 60 * 1000);
+    const signal = typeof AbortSignal.any === 'function' ? AbortSignal.any([controller.signal, overall]) : controller.signal;
+    activeDownload = { controller, stream: null };
+    try {
+      const response = await request(url, release.source, signal);
+      if (cancelled) {
+        if (response.body) await response.body.cancel();
+        throw new Error('下载已取消');
       }
-    });
-    await pipeline(Readable.fromWeb(response.body), meter, fs.createWriteStream(partial, { flags: 'w' }));
-    if (hash.digest('hex') !== expected) throw new Error('安装包 SHA-256 校验失败');
-    const file = path.join(folder, 'installer.exe');
-    await fs.promises.rename(partial, file);
-    return { file, folder };
+      const hash = createHash('sha256');
+      const total = Number(response.headers.get('content-length'));
+      let bytes = 0;
+      let progress = -1;
+      let watchdog = null;
+      // 看门狗：60 秒没有收到新数据视为连接停滞，中止本次请求换下一个地址
+      const arm = () => {
+        if (watchdog) clearTimeout(watchdog);
+        watchdog = setTimeout(() => {
+          watchdog = null;
+          const err = new Error('下载连接停滞（超过 60 秒无数据）');
+          try { controller.abort(err); } catch (e) {}
+          try { if (activeDownload && activeDownload.stream) activeDownload.stream.destroy(err); } catch (e) {}
+        }, 60000);
+      };
+      const meter = new Transform({
+        transform(chunk, encoding, callback) {
+          bytes += chunk.length;
+          if (bytes > MAX_INSTALLER) return callback(new Error('安装包超出大小限制'));
+          hash.update(chunk);
+          arm();
+          const percent = total > 0 ? Math.min(99, Math.floor(bytes * 100 / total)) : null;
+          if (percent !== progress && (percent === null || percent >= progress + 1)) {
+            progress = percent;
+            updateStatus(percent === null ? '正在从 ' + release.source.name + ' 下载更新…' :
+              '正在从 ' + release.source.name + ' 下载更新 · ' + percent + '%');
+          }
+          callback(null, chunk);
+        }
+      });
+      const source = Readable.fromWeb(response.body);
+      if (activeDownload) activeDownload.stream = source;
+      arm();
+      try {
+        await pipeline(source, meter, fs.createWriteStream(partial, { flags: 'w' }));
+      } finally {
+        if (watchdog) clearTimeout(watchdog);
+      }
+      if (hash.digest('hex') !== expected) throw new Error('安装包 SHA-256 校验失败');
+      const file = path.join(folder, 'installer.exe');
+      await fs.promises.rename(partial, file);
+      return { file, folder };
+    } finally {
+      activeDownload = undefined;
+    }
   }
 
   async function downloadAsset(release, folder) {
@@ -265,9 +298,11 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     const partial = path.join(folder, 'installer.part');
     let failure;
     for (const url of release.urls) {
+      if (cancelled) throw new Error('下载已取消');
       try {
         return await fetchInstaller(release, url, expected, partial, folder);
       } catch (error) {
+        if (cancelled) throw new Error('下载已取消');
         failure = error;
         await fs.promises.rm(partial, { force: true });
       }
@@ -280,12 +315,14 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     let failure;
     try {
       for (const source of sources.slice(sources.indexOf(selected.source))) {
+        if (cancelled) throw new Error('下载已取消');
         try {
           const release = source === selected.source ? selected : await findRelease(source, selected.version);
           if (!release) continue;
           updateStatus('正在从 ' + source.name + ' 下载更新…');
           return await downloadAsset(release, folder);
         } catch (error) {
+          if (cancelled) throw new Error('下载已取消');
           failure = error;
           await fs.promises.rm(path.join(folder, 'installer.part'), { force: true });
         }
@@ -304,8 +341,20 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     },
     download() {
       if (!candidate) return Promise.reject(new Error('没有待安装的更新'));
-      if (!work) work = downloadWithFallback(candidate).finally(() => { work = undefined; });
+      if (!work) {
+        cancelled = false;
+        work = downloadWithFallback(candidate).finally(() => { work = undefined; activeDownload = undefined; });
+      }
       return work;
+    },
+    cancelDownload() {
+      if (!work) return false;
+      cancelled = true;
+      if (activeDownload) {
+        try { activeDownload.controller.abort(new Error('下载已取消')); } catch (e) {}
+        try { if (activeDownload.stream) activeDownload.stream.destroy(new Error('下载已取消')); } catch (e) {}
+      }
+      return true;
     }
   };
 }
