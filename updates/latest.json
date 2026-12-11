@@ -1,23 +1,23 @@
 {
-  "version": "3.2.3",
-  "tag_name": "v3.2.3",
-  "published_at": "2026-12-11T07:43:07Z",
-  "notes": "## v3.2.3 更新内容\n\n### 超级小助手\n- 聊天区域改为**内部滚动**：消息多了在聊天框内滑动，页面不再整体跟着滚动，输入框始终可见\n- 修复连续对话后报 `模型初始化或推理失败：No sequences left`：此前每条消息都占用一个新的推理序列槽，槽位耗尽后必报错；现在复用同一序列，上下文写满时自动重置重试\n",
+  "version": "3.2.4",
+  "tag_name": "v3.2.4",
+  "published_at": "2026-12-11T08:43:38Z",
+  "notes": "## v3.2.4 更新内容\n\n### 更新检测修复（重要）\n- 新增 **Gitee 实时源**（仓库 raw 元数据）：国内直连、秒级响应、**无 CDN 缓存延迟**，作为第一更新源\n- 修复元数据请求遇 302 重定向时报「更新地址重定向无效」导致源直接失败的 bug\n- 修复原因：此前 jsDelivr 及国内镜像会**长期缓存旧版本信息**（实测缓存到 3.1.2），加上 GitHub API 国内时通时断，导致「发布了新版却检测不到更新」\n- Gitee 同步 workflow 修复：跳过超过 100MB 的大附件（Gitee 附件上限），避免同步任务无限挂起；安装包下载始终走 GitHub 直链\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.3.exe",
-      "size": 1228692828,
-      "sha256": "3ca60d3f3b11b1e916e967ce732ef435e950ae2574e190664a111e84af9c871d",
+      "name": "iKeeTeacherTool.Setup.3.2.4.exe",
+      "size": 1228693059,
+      "sha256": "e6ac03e34e17ca565cc55890692144992ab05a513f52a3205b122d2ac2d1c75e",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.3.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.4.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe.sha256"
       ]
     }
   ]
