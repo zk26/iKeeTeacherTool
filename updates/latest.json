@@ -1,23 +1,23 @@
 {
-  "version": "3.2.4",
-  "tag_name": "v3.2.4",
-  "published_at": "2026-12-11T08:43:38Z",
-  "notes": "## v3.2.4 更新内容\n\n### 更新检测修复（重要）\n- 新增 **Gitee 实时源**（仓库 raw 元数据）：国内直连、秒级响应、**无 CDN 缓存延迟**，作为第一更新源\n- 修复元数据请求遇 302 重定向时报「更新地址重定向无效」导致源直接失败的 bug\n- 修复原因：此前 jsDelivr 及国内镜像会**长期缓存旧版本信息**（实测缓存到 3.1.2），加上 GitHub API 国内时通时断，导致「发布了新版却检测不到更新」\n- Gitee 同步 workflow 修复：跳过超过 100MB 的大附件（Gitee 附件上限），避免同步任务无限挂起；安装包下载始终走 GitHub 直链\n",
+  "version": "3.2.5",
+  "tag_name": "v3.2.5",
+  "published_at": "2026-12-11T09:06:21Z",
+  "notes": "## v3.2.5 更新内容\n\n### 更新体验修复\n- **发现新版本必然弹出弹窗**：更新弹窗从原生 dialog 全面改为主题化弹窗（居中、跟随主题），不再出现\"只提示不弹窗\"的情况；锁屏未解锁时不弹，解锁后进关于页会再显示\n- **更新失败有明确结果**：下载/安装失败时弹出「更新未完成」弹窗显示具体原因，并提供 **↻ 重试下载** 按钮（主进程支持失败后无候选重试）；下载中弹窗可点「后台运行」\n- **锁屏页点关闭直接退出**：密码输入页点窗口 × 之前无效（关闭询问弹窗被锁屏盖住看不见），现在锁屏状态点 × 直接退出应用\n\n### 界面\n- 下载进行中的弹窗显示实时进度，完成后自动关闭并提示结果\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.4.exe",
-      "size": 1228693059,
-      "sha256": "e6ac03e34e17ca565cc55890692144992ab05a513f52a3205b122d2ac2d1c75e",
+      "name": "iKeeTeacherTool.Setup.3.2.5.exe",
+      "size": 1228693395,
+      "sha256": "8708fd0791f4d4873eee3aab158b0cde022229e23731d40506f67a3964932957",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.4.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.5.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.4/iKeeTeacherTool.Setup.3.2.4.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.5/iKeeTeacherTool.Setup.3.2.5.exe.sha256"
       ]
     }
   ]
