@@ -1,8 +1,8 @@
 {
   "version": "3.1.2",
   "tag_name": "v3.1.2",
-  "published_at": "2026-12-11T00:00:00Z",
-  "notes": "更新源重构：新增 jsDelivr 与国内多个 CDN 镜像（jsd.onmicrosoft.cn、cdn.jsdmirror.com），官网、GitHub、Gitee 一并作为回落源。\n\n修复：更新包大小上限从 512MB 提升到 3GB，解决约 1.2GB 安装包下载必然失败的问题。\n\n新增：发布时自动生成 updates/latest.json（含版本、说明、SHA-256 与多镜像下载地址）。\n\n文档：README 补充自动更新源说明与常见问题。",
+  "published_at": "2026-12-11T02:35:34Z",
+  "notes": "## v3.1.2 更新内容\n\n### 自动更新源重构\n- 更新源扩展为 6 个，按顺序尝试、任一可用即可：\n  1. jsDelivr CDN 镜像\n  2. 国内镜像 A（jsd.onmicrosoft.cn）\n  3. 国内镜像 B（cdn.jsdmirror.com）\n  4. 官网 `ikee002.top/updates/iKeeTeacherTool/latest.json`\n  5. GitHub Releases API\n  6. Gitee Releases API\n- 某个镜像因缓存返回旧版本时，客户端会自动继续检查下一个源，不会误报已是最新\n- 下载地址支持多镜像回落，单个地址失败自动换下一个\n\n### 修复\n- 修复更新包大小上限（512MB）小于实际安装包（约 1.2GB）导致下载必然失败的问题，上限提升至 3GB\n- 修复 Gitee 源资产地址匹配规则，兼容 releases/download 路径\n\n### 新增\n- 发布时自动生成 `updates/latest.json`（版本、说明、SHA-256、多镜像下载地址），无需手工维护\n\n### 文档\n- README 更新版本号、下载文件名，新增「自动更新」源说明表与常见问题\n\n> 注意：v3.1.1 及更早版本的更新模块存在 512MB 上限，无法自动下载本版本。请手动下载安装一次，之后自动更新恢复正常。",
   "assets": [
     {
       "name": "iKeeTeacherTool.Setup.3.1.2.exe",
