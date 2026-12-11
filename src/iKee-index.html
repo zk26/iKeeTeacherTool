@@ -31,16 +31,6 @@
 </div></main>
 <div class="modal-overlay" id="modalOverlay"><div class="modal" id="modalContent"></div></div>
 <div class="toast" id="toast"></div>
-<dialog class="update-dialog" id="updateDialog" aria-labelledby="updateTitle">
-  <h3 id="updateTitle"></h3>
-  <p class="update-status" id="updateSource"></p>
-  <pre class="update-notes" id="updateNotes" tabindex="0"></pre>
-  <form method="dialog" class="modal-actions">
-    <button class="btn" value="cancel" autofocus>取消</button>
-    <button class="btn btn-outline" value="idle">空闲时间更新</button>
-    <button class="btn btn-primary" value="now">现在更新</button>
-  </form>
-</dialog>
 <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" onchange="ocrStudentInfo(this)">
 <input type="file" id="ocrTTInput" accept="image/*" style="display:none;" onchange="ocrTimetable(this)">
 <div class="lock-screen" id="lockScreen" style="display:none;"><div class="lock-card"><div class="lock-icon">🔒</div><h2>iKeeTeacherTool</h2><p id="lockMsg">请输入加密密码以解锁数据</p><input type="password" id="lockPassword" placeholder="加密密码" onkeydown="if(event.key==='Enter')unlock()"><button class="btn btn-primary" onclick="unlock()">解锁</button></div></div>

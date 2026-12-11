@@ -502,6 +502,7 @@ function readAppVersion() {
 
 let updater;
 let updateState = { status: '正在检查更新…', offer: null, busy: false };
+let updateFailed = false; // 上次安装/下载失败后允许重试
 let updateCheck;
 let idleUpdate;
 let updateFlush;
@@ -548,8 +549,7 @@ async function installUpdate(waitForIdle) {
   setUpdateState({ busy: true, status: '正在准备下载更新…' });
   let downloaded;
   let keepInstaller = false;
-  try {
-    downloaded = await updater.download();
+  try {    downloaded = await updater.download();
     if (waitForIdle && !isIdle()) {
       setUpdateState({ status: '下载完成，等待下次后台空闲后安装…' });
       await new Promise(resolve => {
@@ -578,6 +578,7 @@ async function installUpdate(waitForIdle) {
     keepInstaller = true;
     destroyMain();
   } catch (error) {
+    updateFailed = true;
     setUpdateState({ status: '更新未完成：' + error.message, busy: false });
   } finally {
     if (downloaded && !keepInstaller) {
@@ -596,7 +597,10 @@ function registerUpdateIpc() {
     return updateState;
   });
   ipcMain.handle('ikee:update-choice', (event, choice) => {
-    if (!isMainFrame(event) || !updateState.offer || updateState.busy || idleUpdate) return;
+    if (!isMainFrame(event) || updateState.busy || idleUpdate) return;
+    // offer 已被清掉时允许「重试下载」（上次更新失败后可再次触发）
+    if (!updateState.offer && !(choice === 'now' && updateFailed)) return;
+    updateFailed = false;
     setUpdateState({ offer: null });
     if (choice === 'cancel') {
       setUpdateState({ status: '已取消本次更新' });
@@ -1002,8 +1006,10 @@ function createWindow() {
 
   // 关闭窗口前按「设置 → 点击关闭按钮时」决定行为：
   // exit=退出（先让渲染进程落盘），minimize=最小化到任务栏，ask=每次弹窗询问
+  // 锁屏（数据尚未解锁）时点关闭直接退出，无需询问也无需落盘
   mainWindow.on('close', function(e) {
     if (allowClose) return;
+    if (appLocked) { destroyMain(); return; }
     const action = readAppSettings().closeAction || 'ask';
     if (action === 'minimize') {
       e.preventDefault();
@@ -1027,6 +1033,13 @@ function createWindow() {
 
 ipcMain.on('ikee:flushed', function() {
   destroyMain();
+});
+
+// 锁屏状态同步：锁屏（数据未解锁）时点关闭直接退出
+let appLocked = false;
+ipcMain.handle('ikee:lock-state', function(e, locked) {
+  appLocked = !!locked;
+  return appLocked;
 });
 
 // 渲染进程主题化关闭弹窗回传：choice = 'exit' | 'minimize'，remember = 勾选记住选择

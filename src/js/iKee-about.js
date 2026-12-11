@@ -32,7 +32,7 @@ async function renderAbout() {
 }
 
 let aboutUpdateState;
-const updateDialog = document.getElementById('updateDialog');
+let updModalOpen = false; // 当前 modal 是否为更新相关弹窗
 let aboutUserCheck = false; // 本次检查是否由用户点击触发（只有触发的才用吐司提示结果）
 
 function renderUpdateState(state) {
@@ -46,36 +46,73 @@ function renderUpdateState(state) {
   if (state?.busy) {
     const st = state.status || '';
     const meaningful = st.indexOf('下载') >= 0 || st.indexOf('安装') >= 0 || st.indexOf('保存') >= 0;
-    if (updateDialog.open) {
-      document.getElementById('updateNotes').textContent = st || '准备中…';
-      const srcEl = document.getElementById('updateSource');
-      if (srcEl && st.indexOf('正在从') === 0) srcEl.textContent = '站内直接更新 · 下载完成后自动安装';
+    if (updModalOpen) {
+      const el = document.getElementById('updLive');
+      if (el) el.textContent = st || '准备中…';
     } else if (meaningful && hasBridge() && ikee.updateState) {
-      document.getElementById('updateTitle').textContent = '正在更新';
-      document.getElementById('updateSource').textContent = '站内直接更新 · 下载完成后自动安装';
-      document.getElementById('updateNotes').textContent = st;
-      Array.prototype.forEach.call(updateDialog.querySelectorAll('.modal-actions button'), b => { b.style.display = 'none'; });
-      updateDialog.returnValue = 'cancel';
-      updateDialog.showModal();
+      openUpdateProgressModal(st);
     }
     return;
   }
-  // 从进度模式恢复：关闭弹窗并把最终状态用吐司提示
-  if (updateDialog.open) {
-    Array.prototype.forEach.call(updateDialog.querySelectorAll('.modal-actions button'), b => { b.style.display = ''; });
-    updateDialog.returnValue = 'cancel';
-    updateDialog.close();
-    if (state?.status) showToast(state.status);
+  const st = state?.status || '';
+  // 失败必须弹出明确的结果弹窗（带重试），不能只弹一闪而过的吐司
+  if (st.indexOf('更新未完成') === 0) {
+    if (updModalOpen) { updModalOpen = false; closeModal(); }
+    openUpdateFailModal(st);
+    return;
+  }
+  if (updModalOpen) {
+    updModalOpen = false;
+    closeModal();
+    if (st) showToast(st);
     return;
   }
   if (!state?.offer) return;
-  document.getElementById('updateTitle').textContent = '发现新版本 ' + state.offer.version;
-  document.getElementById('updateSource').textContent = '更新来源 · ' + state.offer.source;
-  document.getElementById('updateNotes').textContent = state.offer.notes || '此版本未附更新说明。';
-  Array.prototype.forEach.call(updateDialog.querySelectorAll('.modal-actions button'), b => { b.style.display = ''; });
-  updateDialog.returnValue = 'cancel';
-  updateDialog.showModal();
+  // 锁屏（数据未解锁）时不要弹更新框，解锁后进入关于页会再次渲染
+  const lockEl = document.getElementById('lockScreen');
+  if (lockEl && lockEl.style.display !== 'none' && lockEl.offsetParent !== null) return;
+  openUpdateOfferModal(state.offer);
 }
+
+function openUpdateOfferModal(offer) {
+  const h = '<h3>🚀 发现新版本 ' + esc(offer.version) + '</h3>'
+    + '<p class="update-status">更新来源 · ' + esc(offer.source) + '</p>'
+    + '<pre class="update-notes" tabindex="0">' + esc(offer.notes || '此版本未附更新说明。') + '</pre>'
+    + '<div class="modal-actions">'
+    + '<button class="btn" onclick="chooseUpdateModal(\'cancel\')">取消</button>'
+    + '<button class="btn btn-outline" onclick="chooseUpdateModal(\'idle\')">空闲时间更新</button>'
+    + '<button class="btn btn-primary" onclick="chooseUpdateModal(\'now\')">立即更新</button>'
+    + '</div>';
+  openModal(h);
+  updModalOpen = true;
+}
+
+function openUpdateProgressModal(st) {
+  openModal('<h3>⏳ 正在更新</h3>'
+    + '<p style="font-size:12px;color:var(--text3);margin-bottom:10px;">站内直接更新 · 下载完成后自动安装并重启，请保持网络畅通</p>'
+    + '<pre class="update-notes" id="updLive">' + esc(st || '准备中…') + '</pre>'
+    + '<div class="modal-actions"><button class="btn" onclick="closeUpdateProgress()">后台运行</button></div>');
+  updModalOpen = true;
+}
+
+function openUpdateFailModal(st) {
+  openModal('<h3>⚠️ 更新未完成</h3>'
+    + '<pre class="update-notes">' + esc(st) + '</pre>'
+    + '<p style="font-size:12px;color:var(--text3);margin-bottom:8px;">多为网络波动导致下载中断，可重试（已下载的部分不会浪费，会自动换源续传）。</p>'
+    + '<div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button>'
+    + '<button class="btn btn-primary" onclick="retryUpdateModal()">↻ 重试下载</button></div>');
+  updModalOpen = true;
+}
+
+function chooseUpdateModal(choice) {
+  updModalOpen = false;
+  closeModal();
+  if (hasBridge() && ikee.chooseUpdate) ikee.chooseUpdate(choice).catch(() => showToast('未能提交更新选择'));
+  if (choice === 'cancel') showToast('已取消本次更新');
+}
+
+function retryUpdateModal() { chooseUpdateModal('now'); }
+function closeUpdateProgress() { updModalOpen = false; closeModal(); }
 
 /* 主进程安装前要求保存数据：保存后应答，5 秒内未应答更新会中止 */
 if (hasBridge() && ikee.onUpdateFlush && ikee.updateFlushed) {
@@ -105,9 +142,6 @@ if (hasBridge() && ikee.updateState) {
   ikee.updateState().then(state => {
     if (!aboutUpdateState && state) renderUpdateState(state);
   }).catch(() => {});
-  updateDialog.addEventListener('close', () => {
-    ikee.chooseUpdate(updateDialog.returnValue).catch(() => showToast('未能提交更新选择'));
-  });
 } else {
   aboutUpdateState = { status: '自动更新适用于 Windows 安装版', unavailable: true };
 }
