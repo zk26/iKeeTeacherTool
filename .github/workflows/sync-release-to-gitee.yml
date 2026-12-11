@@ -8,8 +8,9 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Mirror release (title / notes / assets)
+      - name: Mirror release (title / notes / small assets)
         uses: trustedinster/sync-release-gitee@v1.3
         with:
           gitee_owner: ikee002
@@ -18,3 +19,5 @@ jobs:
           github_owner: zk26
           github_repo: ${{ github.event.repository.name }}
           gitee_upload_retry_times: 3
+          # Gitee 附件上限 100MB，跳过大文件（安装包走 GitHub 直链）
+          asset_max_size_mb: 100

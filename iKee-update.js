@@ -12,7 +12,7 @@ const LATEST_PATH = 'updates/latest.json';
 const MAX_INSTALLER = 3 * 1024 * 1024 * 1024;
 
 const GITHUB_REDIRECTS = ['release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com'];
-const GITEE_REDIRECTS = ['gitee.com', 'gitee-releases.oss-cn-beijing.aliyuncs.com'];
+const GITEE_REDIRECTS = ['gitee.com', 'raw.giteeusercontent.com', 'gitee-releases.oss-cn-beijing.aliyuncs.com'];
 const MIRROR_REDIRECTS = GITHUB_REDIRECTS.concat(GITEE_REDIRECTS);
 // latest.json 未提供 urls 时的兜底下载基地址（正常情况下不会走到）
 const FALLBACK_ASSETS = 'https://github.com/' + githubRepo + '/releases/download/';
@@ -21,6 +21,20 @@ const FALLBACK_ASSETS = 'https://github.com/' + githubRepo + '/releases/download
    latest.json 由发布 workflow 自动生成，多个 CDN 分发同一份内容；
    某个镜像因缓存返回旧版本时，客户端会自动继续检查下一个源。 */
 const sources = [
+  {
+    name: 'Gitee',
+    kind: 'latest',
+    metadata: 'https://gitee.com/' + giteeRepo + '/raw/main/' + LATEST_PATH,
+    assets: FALLBACK_ASSETS,
+    redirects: GITEE_REDIRECTS
+  },
+  {
+    name: 'GitHub',
+    kind: 'github',
+    metadata: 'https://api.github.com/repos/' + githubRepo + '/releases?per_page=10',
+    assets: 'https://github.com/' + githubRepo + '/releases/download/',
+    redirects: GITHUB_REDIRECTS
+  },
   {
     name: 'jsDelivr',
     kind: 'latest',
@@ -41,20 +55,6 @@ const sources = [
     metadata: 'https://cdn.jsdmirror.com/gh/' + githubRepo + '@main/' + LATEST_PATH,
     assets: FALLBACK_ASSETS,
     redirects: MIRROR_REDIRECTS
-  },
-  {
-    name: 'GitHub',
-    kind: 'github',
-    metadata: 'https://api.github.com/repos/' + githubRepo + '/releases?per_page=10',
-    assets: 'https://github.com/' + githubRepo + '/releases/download/',
-    redirects: GITHUB_REDIRECTS
-  },
-  {
-    name: 'Gitee',
-    kind: 'gitee',
-    metadata: 'https://gitee.com/api/v5/repos/' + giteeRepo + '/releases',
-    assets: 'https://gitee.com/' + giteeRepo + '/releases/download/',
-    redirects: GITEE_REDIRECTS
   }
 ];
 
@@ -187,7 +187,11 @@ function createUpdater(fetch, currentVersion, updateStatus) {
   }
 
   async function findRelease(source, wantedVersion) {
-    const data = JSON.parse(await readText(source.metadata, null, 1024 * 1024));
+    // CDN 镜像可能长期缓存旧内容：附加时间戳参数绕过边缘缓存
+    const bust = source.kind === 'latest'
+      ? source.metadata + (source.metadata.includes('?') ? '&' : '?') + '_=' + Date.now()
+      : source.metadata;
+    const data = JSON.parse(await readText(bust, source, 1024 * 1024));
     const releases = source.kind === 'latest' && data && data.version ? [data] : data;
     if (!Array.isArray(releases)) throw new Error('更新源返回格式无效');
     let unusable = false;
