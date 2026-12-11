@@ -192,6 +192,16 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .close-ask-btn{flex:1;padding:11px 10px;font-size:14px;border-radius:var(--r-sm);}
 .close-ask-remember{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);cursor:pointer;user-select:none;}
 .close-ask-remember input{accent-color:var(--accent);}
+/* 课表列宽/行高拖动手柄 */
+.timetable th{position:relative;}
+.tt-col-handle{position:absolute;right:-5px;top:0;width:11px;height:100%;cursor:col-resize;z-index:6;border-radius:3px;}
+.tt-col-handle:hover,.tt-col-handle.active{background:rgba(108,92,231,0.28);}
+.tt-row-handle{position:absolute;left:0;bottom:-5px;width:100%;height:11px;cursor:row-resize;z-index:6;border-radius:3px;}
+.tt-row-handle:hover{background:rgba(108,92,231,0.18);}
+.tt-period-label{position:relative;}
+.tt-row-now{background:var(--accent-bg);}
+.timetable table{table-layout:fixed;}
+.timetable .tt-cell{overflow:hidden;word-break:break-word;}
 /* 主题化确认弹窗 */
 .ui-confirm-msg{font-size:14px;line-height:1.8;margin:6px 0 4px;color:var(--text);}
 /* ===== 超级小助手 ===== */
