@@ -220,19 +220,23 @@ function sendAssistantMessage() {
   });
 }
 
-/* 把当前班级的关键上下文注入提示词，让助手回答与班级数据相关的问题 */
+/* 汇总所有班级的关键上下文注入提示词，让助手能回答任意班级的问题 */
 function buildAssistantPrompt(question) {
   try {
-    var c = curClass();
     var today = getDateStr(0);
     var dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
     var dk = dayKeys[new Date().getDay()];
-    var pending = c.todos.filter(function(t) { return !t.done; }).length;
-    var hwPending = c.homework.filter(function(h) { return h.dueDate >= today; }).length;
-    var tt = curTT();
-    var todayCourses = (tt.periods || []).filter(function(p) { return p.dayTime && p.dayTime[dk]; })
-      .map(function(p) { return p.label + ' ' + p.dayTime[dk] + (p.time ? '(' + p.time + ')' : ''); });
-    return '你是班级助手。当前时间：' + today + '；班级：' + c.name + '；学生 ' + c.students.length + ' 人；未完成待办 ' + pending + ' 条；进行中作业 ' + hwPending + ' 项' + (todayCourses.length ? '；今日课程：' + todayCourses.join('、') : '；今日无课程') + '。请用简洁的中文回答用户问题：' + question;
+    var parts = (db.classes || []).map(function(c) {
+      var pending = (c.todos || []).filter(function(t) { return !t.done; }).length;
+      var hwPending = (c.homework || []).filter(function(h) { return h.dueDate >= today; }).length;
+      var leaves = (c.leaves || []).filter(function(l) { return l.startDate <= today && l.endDate >= today && l.status !== 'returned'; }).length;
+      var tt = c.timetable || { periods: [] };
+      var todayCourses = (tt.periods || []).filter(function(p) { return p.dayTime && p.dayTime[dk]; })
+        .map(function(p) { return p.label + ' ' + p.dayTime[dk]; });
+      var names = (c.students || []).slice(0, 60).map(function(s) { return s.name; }).join('、');
+      return '【' + c.name + '】学生' + (c.students || []).length + '人（' + names + '），未完成待办 ' + pending + ' 条，进行中作业 ' + hwPending + ' 项，今日请假 ' + leaves + ' 人' + (todayCourses.length ? '，今日课程：' + todayCourses.join('、') : '，今日无课程');
+    }).join('\n');
+    return '你是教师助手，本软件管理着 ' + (db.classes || []).length + ' 个班级。当前时间：' + today + '（' + ['周日','周一','周二','周三','周四','周五','周六'][new Date().getDay()] + '）。各班级数据如下：\n' + parts + '\n用户当前选中的班级是「' + curClass().name + '」。如果用户提到某个班级，请使用对应班级的数据回答；未指明时默认回答当前班级。请用简洁的中文回答用户问题：' + question;
   } catch (e) {
     return question;
   }

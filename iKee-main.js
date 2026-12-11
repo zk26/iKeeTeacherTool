@@ -814,7 +814,7 @@ function registerIpc() {
     return { ok: false, reason: '未知检查项' };
   });
   ipcMain.handle('ikee:ai-chat', async function(e, payload) {
-    const prompt = payload && typeof payload.prompt === 'string' ? payload.prompt.slice(0, 4000) : '';
+    const prompt = payload && typeof payload.prompt === 'string' ? payload.prompt.slice(0, 16000) : '';
     if (!prompt) return { ok: false, error: '问题内容为空' };
     return await aiServiceChat(prompt);
   });

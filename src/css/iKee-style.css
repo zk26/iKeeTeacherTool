@@ -192,9 +192,21 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .toggle-switch input:disabled+.tk-slider{opacity:0.4;cursor:not-allowed;}
 .setting-section-title{font-size:13px;font-weight:700;color:var(--text2);margin:18px 0 4px;text-transform:uppercase;letter-spacing:1px;}
 .close-action-group{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;}
-.close-action-group button{flex:1;padding:7px 12px;border:none;background:var(--card);color:var(--text2);font-size:12px;font-family:inherit;cursor:pointer;transition:all var(--tr);}
+.close-action-group button{flex:1;padding:7px 10px;border:none;background:var(--card);color:var(--text2);font-size:12px;font-family:inherit;cursor:pointer;transition:all var(--tr);white-space:nowrap;}
 .close-action-group button:not(:last-child){border-right:1px solid var(--border);}
 .close-action-group button.active{background:var(--accent-bg);color:var(--accent);font-weight:600;}
+.dash-todo-add{display:flex;gap:8px;padding:0 14px 10px;}
+.dash-todo-add input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--card-solid);color:var(--text);font-size:13px;font-family:inherit;}
+.dash-todo-add input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);}
+.dash-todo-item{cursor:pointer;transition:background var(--tr);}
+.dash-todo-item:hover{background:var(--card-hover);}
+.dash-todo-check{width:20px;height:20px;border:1.5px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;flex-shrink:0;transition:all var(--tr);}
+.dash-todo-item:hover .dash-todo-check{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+.comm-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.comm-imgs img{width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--border);}
+.comm-paste-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.comm-paste-item{font-size:12px;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:3px 10px;display:inline-flex;align-items:center;gap:6px;}
+.comm-paste-item a{cursor:pointer;color:#e74c3c;font-weight:700;}
 /* 关闭确认主题弹窗 */
 .close-ask-actions{display:flex;gap:10px;margin:18px 0 12px;}
 .close-ask-btn{flex:1;padding:11px 10px;font-size:14px;border-radius:var(--r-sm);}

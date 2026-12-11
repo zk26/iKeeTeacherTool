@@ -1,23 +1,23 @@
 {
-  "version": "3.2.2",
-  "tag_name": "v3.2.2",
-  "published_at": "2026-12-11T07:03:54Z",
-  "notes": "## v3.2.2 更新内容\n\n- 班级事务页：「待办事项」与「通知截图」两卡片改为同高度对齐（此前各按内容自然高度，右侧卡片更高）\n",
+  "version": "3.2.3",
+  "tag_name": "v3.2.3",
+  "published_at": "2026-12-11T00:00:00Z",
+  "notes": "超级小助手聊天区内部滚动、修复 No sequences left、助手可查看全部班级数据、主页待办可直接添加和完成、沟通记录支持粘贴截图、设置弹窗按钮不折行。",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.2.exe",
-      "size": 1228691351,
-      "sha256": "c5daa4cb28fca0e9477cc182d1bf1303fa0f71d1e7760448c8ffc3500e94568d",
+      "name": "iKeeTeacherTool.Setup.3.2.3.exe",
+      "size": 1228740000,
+      "sha256": "3ca60d3f3b11b1e916e967ce732ef435e950ae2574e190664a111e84af9c871d",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.2.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.3.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.2/iKeeTeacherTool.Setup.3.2.2.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.3/iKeeTeacherTool.Setup.3.2.3.exe.sha256"
       ]
     }
   ]
