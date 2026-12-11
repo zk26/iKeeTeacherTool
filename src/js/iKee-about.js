@@ -40,18 +40,50 @@ function renderUpdateState(state) {
   const verBtn = document.getElementById('aboutVerBtn');
   if (verBtn) {
     verBtn.style.opacity = state?.busy ? '0.5' : '1';
-    verBtn.title = state?.busy ? '正在检查更新…' : '点击检查更新';
+    verBtn.title = state?.busy ? '正在处理更新…' : '点击检查更新';
   }
-  if (aboutUserCheck && !state?.busy && state?.status) {
-    showToast(state.offer ? '发现新版本 ' + state.offer.version : state.status);
-    aboutUserCheck = false;
+  // 进度模式：下载/安装期间弹窗保持打开并实时刷新状态文字（仅实质性阶段才自动弹窗）
+  if (state?.busy) {
+    const st = state.status || '';
+    const meaningful = st.indexOf('下载') >= 0 || st.indexOf('安装') >= 0 || st.indexOf('保存') >= 0;
+    if (updateDialog.open) {
+      document.getElementById('updateNotes').textContent = st || '准备中…';
+      const srcEl = document.getElementById('updateSource');
+      if (srcEl && st.indexOf('正在从') === 0) srcEl.textContent = '站内直接更新 · 下载完成后自动安装';
+    } else if (meaningful && hasBridge() && ikee.updateState) {
+      document.getElementById('updateTitle').textContent = '正在更新';
+      document.getElementById('updateSource').textContent = '站内直接更新 · 下载完成后自动安装';
+      document.getElementById('updateNotes').textContent = st;
+      Array.prototype.forEach.call(updateDialog.querySelectorAll('.modal-actions button'), b => { b.style.display = 'none'; });
+      updateDialog.returnValue = 'cancel';
+      updateDialog.showModal();
+    }
+    return;
   }
-  if (!state?.offer || updateDialog.open) return;
+  // 从进度模式恢复：关闭弹窗并把最终状态用吐司提示
+  if (updateDialog.open) {
+    Array.prototype.forEach.call(updateDialog.querySelectorAll('.modal-actions button'), b => { b.style.display = ''; });
+    updateDialog.returnValue = 'cancel';
+    updateDialog.close();
+    if (state?.status) showToast(state.status);
+    return;
+  }
+  if (!state?.offer) return;
   document.getElementById('updateTitle').textContent = '发现新版本 ' + state.offer.version;
   document.getElementById('updateSource').textContent = '更新来源 · ' + state.offer.source;
   document.getElementById('updateNotes').textContent = state.offer.notes || '此版本未附更新说明。';
+  Array.prototype.forEach.call(updateDialog.querySelectorAll('.modal-actions button'), b => { b.style.display = ''; });
   updateDialog.returnValue = 'cancel';
   updateDialog.showModal();
+}
+
+/* 主进程安装前要求保存数据：保存后应答，5 秒内未应答更新会中止 */
+if (hasBridge() && ikee.onUpdateFlush && ikee.updateFlushed) {
+  ikee.onUpdateFlush(() => {
+    let ok = false;
+    try { if (typeof saveData === 'function') { saveData(); ok = true; } } catch (e) {}
+    ikee.updateFlushed(ok);
+  });
 }
 
 async function checkAboutUpdates() {

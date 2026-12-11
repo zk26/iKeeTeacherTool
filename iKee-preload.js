@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('ikee', {
   onUpdateState: cb => ipcRenderer.on('ikee:update-state', (event, state) => cb(state)),
   onUpdateFlush: cb => ipcRenderer.on('ikee:update-flush', () => cb()),
   updateFlushed: saved => ipcRenderer.send('ikee:update-flushed', saved),
+  onUpdateFlush: cb => ipcRenderer.on('ikee:update-flush', () => cb()),
+  updateFlushed: saved => ipcRenderer.send('ikee:update-flushed', saved),
 
   dbRead: function() { return ipcRenderer.invoke('ikee:db-read'); },
   dbWrite: function(text) { return ipcRenderer.invoke('ikee:db-write', text); },
