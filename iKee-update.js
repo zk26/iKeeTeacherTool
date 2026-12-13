@@ -16,6 +16,8 @@ const GITEE_REDIRECTS = ['gitee.com', 'raw.giteeusercontent.com', 'gitee-release
 const MIRROR_REDIRECTS = GITHUB_REDIRECTS.concat(GITEE_REDIRECTS);
 // latest.json 未提供 urls 时的兜底下载基地址（正常情况下不会走到）
 const FALLBACK_ASSETS = 'https://github.com/' + githubRepo + '/releases/download/';
+// 国内下载加速代理（实测可用；最终完整性由 SHA-256 校验兜底）
+const PROXY_PREFIXES = ['https://ghfast.top/', 'https://gh-proxy.com/'];
 
 /* 更新源按顺序尝试：先元数据镜像（国内可直连，秒级返回），再官方 API。
    latest.json 由发布 workflow 自动生成，多个 CDN 分发同一份内容；
@@ -113,6 +115,8 @@ function assetUrls(source, tag, asset) {
     const base = source.kind === 'latest' ? source.assets : source.assets + encodeURIComponent(tag) + '/';
     push(base + encodeURIComponent(asset.name));
   }
+  // 追加国内代理地址作兜底：直链被墙/重定向异常时仍可下载
+  urls.slice().forEach(u => PROXY_PREFIXES.forEach(px => push(px + u)));
   return urls;
 }
 
@@ -151,7 +155,19 @@ function createUpdater(fetch, currentVersion, updateStatus) {
   let activeDownload; // 当前下载的 AbortController + 流引用，用于取消
   let cancelled = false; // 用户取消后不再尝试后续地址/源
 
-  async function request(url, source, signal) {
+  async function request(url, source, signal, follow) {
+    if (follow) {
+      // 下载走自动跟随重定向：Electron net.fetch 的 redirect:'manual' 处理 GitHub
+      // 302 会报「Redirect was cancelled」（实测必现），follow 模式正常；
+      // 跳过的手动域名白名单由最终 SHA-256 校验兜底
+      const response = await fetch(url, { redirect: 'follow', signal,
+        headers: { 'User-Agent': 'iKeeTeacherTool/' + currentVersion } });
+      if (!response.ok) {
+        if (response.body) await response.body.cancel();
+        throw new Error('HTTP ' + response.status);
+      }
+      return response;
+    }
     for (let redirect = 0; redirect < 5; redirect++) {
       const response = await fetch(url, {
         redirect: 'manual',
@@ -240,7 +256,7 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     const signal = typeof AbortSignal.any === 'function' ? AbortSignal.any([controller.signal, overall]) : controller.signal;
     activeDownload = { controller, stream: null };
     try {
-      const response = await request(url, release.source, signal);
+      const response = await request(url, release.source, signal, true);
       if (cancelled) {
         if (response.body) await response.body.cancel();
         throw new Error('下载已取消');
@@ -292,12 +308,37 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     }
   }
 
+  /* 探测单个下载链路的首块响应耗时（Range 只取 1KB 即断开） */
+  async function probeUrl(url, timeoutMs) {
+    const t0 = Date.now();
+    const response = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(timeoutMs),
+      headers: { 'Range': 'bytes=0-1023', 'User-Agent': 'iKeeTeacherTool/' + currentVersion } });
+    const reader = response.body.getReader();
+    const first = await reader.read();
+    const ms = Date.now() - t0;
+    try { await reader.cancel(); } catch (e) {}
+    if (!response.ok && response.status !== 206) throw new Error('HTTP ' + response.status);
+    if (first.done) throw new Error('无响应数据');
+    return ms;
+  }
+
+  /* 下载前并发探测全部候选链路，按速度排序：每次下载/重试都重新选最快的一条 */
+  async function rankUrls(urls) {
+    updateStatus('正在检测最快的下载链路…');
+    const probeOne = async url => {
+      try { return { url, ms: await probeUrl(url, 8000) }; }
+      catch (e) { return { url, ms: Infinity }; }
+    };
+    const probed = await Promise.all(urls.map(probeOne));
+    return probed.sort((a, b) => a.ms - b.ms).map(p => p.url);
+  }
+
   async function downloadAsset(release, folder) {
     const expected = release.sha256 || digest(await readText(release.checksumUrl, release.source, 4096));
     if (!expected) throw new Error('安装包 SHA-256 无效');
     const partial = path.join(folder, 'installer.part');
     let failure;
-    for (const url of release.urls) {
+    for (const url of await rankUrls(release.urls)) {
       if (cancelled) throw new Error('下载已取消');
       try {
         return await fetchInstaller(release, url, expected, partial, folder);
