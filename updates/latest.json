@@ -1,23 +1,23 @@
 {
-  "version": "3.2.9",
-  "tag_name": "v3.2.9",
-  "published_at": "2026-12-13T08:39:03Z",
-  "notes": "## v3.2.9 更新内容\n\n### 更新下载修复（重要）\n- **修复「Redirect was cancelled」下载必失败**：Electron 手动重定向模式处理 GitHub 302 存在缺陷，下载改为自动跟随重定向（完整性由 SHA-256 校验兜底）\n- **下载前自动探速**：每次下载/重试先并发探测全部候选链路（官方直链 + 国内加速代理），自动选择实测最快的一条\n- **新增国内加速代理兜底**：直链不可用时自动经 ghfast.top / gh-proxy.com 下载，文件完整性经 SHA-256 校验\n- 失败重试同样重新探速换线，不再是固定顺序碰运气\n\n---\n\n下载文件：`iKeeTeacherTool.Setup.3.2.9.exe`（约 1.17 GB，含本地离线小助手模型）\nSHA256：`34e9534e1383fb70d49823616576adb9b40814c8a48c245110765a0101b425cd`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
+  "version": "3.2.10",
+  "tag_name": "v3.2.10",
+  "published_at": "2026-12-13T13:00:00Z",
+  "notes": "## v3.2.10 更新内容\n\n### 更新流程优化\n- **检测到新版本即后台测速预选最快下载节点**：点「立即更新」时无需等待测速，直接从最快节点开始下载\n- 下载开始前明确显示「已选定最快节点：xxx」，流程一目了然\n- 下载失败重试时自动重新测速换线（每次重试都重新选最快节点）\n- 预选超时或失败时自动降级为下载前现场测速，不影响正常下载\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.9.exe",
-      "size": 1228695159,
-      "sha256": "34e9534e1383fb70d49823616576adb9b40814c8a48c245110765a0101b425cd",
+      "name": "iKeeTeacherTool.Setup.3.2.10.exe",
+      "size": 1228695661,
+      "sha256": "60097a8898f49cef483985a37c9caf2ee8e0c6e515bb364e5e7117da4b7a2865",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.9/iKeeTeacherTool.Setup.3.2.9.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.9/iKeeTeacherTool.Setup.3.2.9.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.9.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.10.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.9/iKeeTeacherTool.Setup.3.2.9.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.9/iKeeTeacherTool.Setup.3.2.9.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe.sha256"
       ]
     }
   ]

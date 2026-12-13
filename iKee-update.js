@@ -150,6 +150,7 @@ function releaseInfo(source, release) {
 
 function createUpdater(fetch, currentVersion, updateStatus) {
   let candidate;
+  let rankedPromise; // 检测到新版本后立即预选最快下载节点（检测期间后台测速）
   let checking;
   let work;
   let activeDownload; // 当前下载的 AbortController + 流引用，用于取消
@@ -234,13 +235,20 @@ function createUpdater(fetch, currentVersion, updateStatus) {
 
   async function checkSources() {
     candidate = undefined;
+    rankedPromise = undefined;
     let successful = 0;
     let failed = 0;
     for (const source of sources) {
       try {
         candidate = await findRelease(source);
         successful++;
-        if (candidate) return { version: candidate.version, notes: candidate.notes, source: source.name };
+        if (candidate) {
+          // 检测到新版本后立即后台测速预选最快下载节点，点「立即更新」时无需再等
+          rankedPromise = rankUrls(candidate.urls, true)
+            .then(urls => ({ version: candidate.version, urls }))
+            .catch(() => undefined);
+          return { version: candidate.version, notes: candidate.notes, source: source.name };
+        }
       } catch {
         failed++;
       }
@@ -309,6 +317,11 @@ function createUpdater(fetch, currentVersion, updateStatus) {
   }
 
   /* 探测单个下载链路的首块响应耗时（Range 只取 1KB 即断开） */
+  /* 探测单个下载节点首块响应耗时（Range 只取 1KB 即断开） */
+  function hostLabel(url) {
+    try { return new URL(url).host; } catch (e) { return url; }
+  }
+
   async function probeUrl(url, timeoutMs) {
     const t0 = Date.now();
     const response = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(timeoutMs),
@@ -322,23 +335,37 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     return ms;
   }
 
-  /* 下载前并发探测全部候选链路，按速度排序：每次下载/重试都重新选最快的一条 */
-  async function rankUrls(urls) {
-    updateStatus('正在检测最快的下载链路…');
-    const probeOne = async url => {
+  /* 并发探测全部候选节点，按首块响应耗时排序 */
+  async function rankUrls(urls, quiet) {
+    if (!quiet) updateStatus('正在测速 ' + urls.length + ' 个下载节点，选择最快的一条…');
+    const probed = await Promise.all(urls.map(async url => {
       try { return { url, ms: await probeUrl(url, 8000) }; }
       catch (e) { return { url, ms: Infinity }; }
-    };
-    const probed = await Promise.all(urls.map(probeOne));
-    return probed.sort((a, b) => a.ms - b.ms).map(p => p.url);
+    }));
+    probed.sort((a, b) => a.ms - b.ms);
+    const best = probed[0];
+    if (best.ms === Infinity) throw new Error('所有下载节点测速失败');
+    if (!quiet) updateStatus('已选定最快节点：' + hostLabel(best.url) + '（' + (best.ms < 1000 ? best.ms + 'ms' : (best.ms / 1000).toFixed(1) + 's') + '），开始下载…');
+    return probed.map(p => p.url);
   }
 
   async function downloadAsset(release, folder) {
     const expected = release.sha256 || digest(await readText(release.checksumUrl, release.source, 4096));
     if (!expected) throw new Error('安装包 SHA-256 无效');
     const partial = path.join(folder, 'installer.part');
+    // 优先用检测阶段预选好的最快节点；预选结果只消费一次，重试时重新测速
+    let ordered;
+    if (rankedPromise) {
+      const pre = await rankedPromise;
+      rankedPromise = undefined;
+      if (pre && pre.version === release.version) {
+        updateStatus('已选定最快节点：' + hostLabel(pre.urls[0]) + '，开始下载…');
+        ordered = pre.urls;
+      }
+    }
+    if (!ordered) ordered = await rankUrls(release.urls);
     let failure;
-    for (const url of await rankUrls(release.urls)) {
+    for (const url of ordered) {
       if (cancelled) throw new Error('下载已取消');
       try {
         return await fetchInstaller(release, url, expected, partial, folder);
