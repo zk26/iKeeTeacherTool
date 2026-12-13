@@ -44,7 +44,7 @@ function openSettingsPage() {
     + '<div class="setting-row"><div class="set-info"><div class="set-title">点击关闭按钮时</div><div class="set-desc">主界面右上角 × 的行为</div></div>'
     + '<div class="set-ctrl"><div class="close-action-group">'
     + '<button id="caAsk" onclick="onSettingCloseAction(\'ask\')">总是询问</button>'
-    + '<button id="caMin" onclick="onSettingCloseAction(\'minimize\')">最小化</button>'
+    + '<button id="caMin" onclick="onSettingCloseAction(\'minimize\')">最小化到托盘</button>'
     + '<button id="caExit" onclick="onSettingCloseAction(\'exit\')">退出程序</button>'
     + '</div></div></div>'
     + '<div class="setting-section-title">AI</div>'
@@ -216,9 +216,9 @@ if (typeof hasBridge === 'function' && hasBridge() && ikee.onCloseAsk) {
 function showCloseAskModal() {
   if (document.getElementById('closeAskRemember')) return; // 已在弹窗中，避免重复
   var h = '<h3>🌙 关闭主界面</h3>'
-    + '<p style="font-size:14px;line-height:1.8;margin:6px 0 4px;">要退出 <b>iKeeTeacherTool</b>，还是最小化到后台继续运行？</p>'
+    + '<p style="font-size:14px;line-height:1.8;margin:6px 0 4px;">要退出 <b>iKeeTeacherTool</b>，还是最小化到系统托盘继续运行？</p>'
     + '<div class="close-ask-actions">'
-    + '<button class="btn btn-outline close-ask-btn" onclick="chooseCloseAction(\'minimize\')">💬 最小化到后台</button>'
+    + '<button class="btn btn-outline close-ask-btn" onclick="chooseCloseAction(\'minimize\')">💬 最小化到托盘</button>'
     + '<button class="btn btn-primary close-ask-btn" onclick="chooseCloseAction(\'exit\')">⏻ 退出程序</button>'
     + '</div>'
     + '<label class="close-ask-remember"><input type="checkbox" id="closeAskRemember">记住我的选择（可在设置中修改）</label>';

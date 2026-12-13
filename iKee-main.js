@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, protocol, net, ipcMain, shell, powerMonitor } = require('electron');
+const { app, BrowserWindow, Menu, protocol, net, ipcMain, shell, powerMonitor, Tray } = require('electron');
 const { createUpdater } = require('./iKee-update');
 const path = require('path');
 const fs = require('fs');
@@ -986,10 +986,42 @@ function stripThinkSegments(text) {
 
 let mainWindow;
 let allowClose = false;
+let tray = null;
 
 function destroyMain() {
   allowClose = true;
+  if (tray) { try { tray.destroy(); } catch (e) {} tray = null; }
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.destroy();
+}
+
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function hideMainWindow() {
+  // 「最小化到后台」= 隐藏窗口并保留系统托盘图标，点托盘恢复
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide();
+}
+
+function createTray() {
+  if (tray) return;
+  try {
+    tray = new Tray(path.join(__dirname, 'build', 'icon.ico'));
+  } catch (e) { tray = null; return; }
+  tray.setToolTip('iKeeTeacherTool');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: '打开主界面', click: showMainWindow },
+    { type: 'separator' },
+    { label: '退出程序', click: function() {
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('ikee:flush');
+        setTimeout(destroyMain, 1500);
+      } }
+  ]));
+  tray.on('click', showMainWindow);
+  tray.on('double-click', showMainWindow);
 }
 
 function createWindow() {
@@ -1018,7 +1050,7 @@ function createWindow() {
   mainWindow.webContents.on('will-redirect', function(e) { e.preventDefault(); });
 
   // 关闭窗口前按「设置 → 点击关闭按钮时」决定行为：
-  // exit=退出（先让渲染进程落盘），minimize=最小化到任务栏，ask=每次弹窗询问
+  // exit=退出（先让渲染进程落盘），minimize=隐藏到系统托盘继续运行，ask=每次弹窗询问
   // 锁屏（数据尚未解锁）时点关闭直接退出，无需询问也无需落盘
   mainWindow.on('close', function(e) {
     if (allowClose) return;
@@ -1026,7 +1058,7 @@ function createWindow() {
     const action = readAppSettings().closeAction || 'ask';
     if (action === 'minimize') {
       e.preventDefault();
-      mainWindow.minimize();
+      hideMainWindow();
       return;
     }
     e.preventDefault();
@@ -1064,7 +1096,7 @@ ipcMain.on('ikee:close-choose', function(e, choice, remember) {
     writeAppSettings(s);
   }
   if (choice === 'minimize') {
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+    hideMainWindow();
   } else {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('ikee:flush');
     setTimeout(destroyMain, 1500);
@@ -1084,6 +1116,7 @@ app.whenReady().then(function() {
   }
   registerIpc();
   registerUpdateIpc();
+  createTray();
   createWindow();
   if (updater) void checkForUpdates();
 });
