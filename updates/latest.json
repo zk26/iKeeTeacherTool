@@ -1,23 +1,23 @@
 {
-  "version": "3.2.10",
-  "tag_name": "v3.2.10",
-  "published_at": "2026-12-13T12:57:05Z",
-  "notes": "## v3.2.10 更新内容\n\n### 更新流程优化\n- **检测到新版本即后台测速预选最快下载节点**：点「立即更新」时无需等待测速，直接从最快节点开始下载\n- 下载开始前明确显示「已选定最快节点：xxx」，流程一目了然\n- 下载失败重试时自动重新测速换线（每次重试都重新选最快节点）\n- 预选超时或失败时自动降级为下载前现场测速，不影响正常下载\n\n---\n\n下载文件：`iKeeTeacherTool.Setup.3.2.10.exe`（约 1.17 GB，含本地离线小助手模型）\nSHA256：`60097a8898f49cef483985a37c9caf2ee8e0c6e515bb364e5e7117da4b7a2865`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
+  "version": "3.2.11",
+  "tag_name": "v3.2.11",
+  "published_at": "2026-12-25T05:50:46Z",
+  "notes": "## v3.2.11 更新内容\n\n### 修复\n- **修复最小化到托盘后点 × 关不掉窗口**：从托盘恢复主界面后关闭按钮无反应（关闭询问弹窗的防重复判断会误吞后续询问），已修复\n\n### 远程叫班（新）\n- 新增「远程叫班」班级消息页：MQTT（EMQX Cloud Serverless / 腾讯 / 阿里 / 自建 / 局域网）+ Supabase Realtime 双通道\n- 在线状态、送达 / 已读回执，连接同一班级的老师消息互通\n- 快捷消息「叫：＿＿ 来办公室」「下一节课去：＿＿ 上课」，点 ＿＿ 直接从全部花名册选人（按班级分类 + 搜索）或弹窗输入地点\n- 页面标注：小程序和配套软件正在开发中....\n\n### 用户与主题\n- 新增账号体系：昵称、头像、修改密码、绑定小程序（占位）\n- 侧边栏底部改为用户头像 + 姓名，点击进入账号面板\n- 设置页全新改版（通用 / 外观·主题 / 通知 / 窗口 / AI），内置 10 套主题\n- 侧边栏重新分组：常用 / 班级管理 / 系统 / 其他，「设置」「关于」放到最末尾\n\n### 课表与成绩\n- 课表支持「全局共享」，切换班级后继续使用同一份课表\n- 班级事务（待办 / 截图 / 文件）支持全局共享，数据看板实时同步\n- 成绩导入按姓名自动匹配，预览时可选列，不用再逐个点下拉\n- 考试卡新增「查看原卷」，Word / PDF 在软件内快速预览，设置中可导入原卷\n\n### 课堂与看板\n- 新增「课堂记录」表格：单元格快捷输入 ✅❌ABC，列头可填教学内容，添加列默认取当天日期\n- 数据看板点击卡片可跳转到对应页面并高亮目标区域\n- 新增页面切换班级时内容实时更新\n\n### 安装与体验\n- 安装器 / 卸载器增加「显示细节」按钮\n- 整体界面精简优化\n\n---\n\n下载文件：`iKeeTeacherTool.Setup.3.2.11.exe`（约 1.17 GB，含本地离线小助手模型）\nSHA256：`e589c40fba36839fdf2e4c81de757eec735580c9e41c124482c36e538c67cda5`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.10.exe",
-      "size": 1228695661,
-      "sha256": "60097a8898f49cef483985a37c9caf2ee8e0c6e515bb364e5e7117da4b7a2865",
+      "name": "iKeeTeacherTool.Setup.3.2.11.exe",
+      "size": 1228793914,
+      "sha256": "e589c40fba36839fdf2e4c81de757eec735580c9e41c124482c36e538c67cda5",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.11/iKeeTeacherTool.Setup.3.2.11.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.11/iKeeTeacherTool.Setup.3.2.11.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.10.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.11.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.10/iKeeTeacherTool.Setup.3.2.10.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.11/iKeeTeacherTool.Setup.3.2.11.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.11/iKeeTeacherTool.Setup.3.2.11.exe.sha256"
       ]
     }
   ]
