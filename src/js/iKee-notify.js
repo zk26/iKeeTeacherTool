@@ -70,7 +70,7 @@ function checkHomeworkRemind() {
 function checkTodoRemind() {
   var today = getDateStr(0);
   var nm = nowMinutes();
-  curClass().todos.forEach(function(t) {
+  curTodos().forEach(function(t) {
     if (t.done) return;
     var start = null;
     if (t.notifyTime) start = parsePeriodStart(t.notifyTime);

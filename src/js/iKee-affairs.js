@@ -159,7 +159,7 @@ async function deleteShot(id) {
   if (!s) return;
   await blobDelete(s.blobId);
   if (_shotUrls[id]) { URL.revokeObjectURL(_shotUrls[id]); delete _shotUrls[id]; }
-  curClass().shots = curShots().filter(function(x) { return x.id !== id; });
+  setShots(curShots().filter(function(x) { return x.id !== id; }));
   saveData();
   renderShots();
   showToast('已删除');
@@ -283,8 +283,8 @@ async function deleteFolder(id) {
   }
   var doomed = curFiles().filter(function(x) { return ids.indexOf(x.folderId) >= 0; });
   for (var i = 0; i < doomed.length; i++) { await blobDelete(doomed[i].blobId); }
-  curClass().files = curFiles().filter(function(x) { return ids.indexOf(x.folderId) < 0; });
-  curClass().folders = curFolders().filter(function(x) { return ids.indexOf(x.id) < 0; });
+  setFiles(curFiles().filter(function(x) { return ids.indexOf(x.folderId) < 0; }));
+  setFolders(curFolders().filter(function(x) { return ids.indexOf(x.id) < 0; }));
   if (ids.indexOf(_curFolder) >= 0) _curFolder = '';
   saveData(); renderFiles(); showToast('已删除');
 }
@@ -294,7 +294,7 @@ async function deleteFileItem(id) {
   var f = curFiles().find(function(x) { return x.id === id; });
   if (!f) return;
   await blobDelete(f.blobId);
-  curClass().files = curFiles().filter(function(x) { return x.id !== id; });
+  setFiles(curFiles().filter(function(x) { return x.id !== id; }));
   saveData(); renderFiles(); showToast('已删除');
 }
 

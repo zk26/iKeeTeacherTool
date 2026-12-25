@@ -1,6 +1,10 @@
 ﻿; iKeeTeacherTool 自定义 NSIS 脚本
 ; 卸载结束时询问用户是否一并删除全部本地数据
 
+; 安装器/卸载器显示“细节”日志区域
+ShowInstDetails show
+ShowUnInstDetails show
+
 !macro customHeader
 !ifndef BUILD_UNINSTALLER
 Function preserveLegacyData

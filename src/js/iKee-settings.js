@@ -7,6 +7,7 @@ function loadAppSettings() {
   var a = metaGet('setting_aiEnabled');
   if (n !== undefined && n !== null) APP_SETTINGS.notify = !!n;
   if (a !== undefined && a !== null) APP_SETTINGS.aiEnabled = !!a;
+  if (typeof refreshUserAvatar === 'function') refreshUserAvatar();
   if (hasBridge() && ikee.settingsGet) {
     ikee.settingsGet().then(function(s) {
       if (s) {
@@ -30,16 +31,34 @@ function saveAppSettings() {
 function settingsNotifyEnabled() { return APP_SETTINGS.notify; }
 function settingsAiEnabled() { return APP_SETTINGS.aiEnabled; }
 
-function openSettingsPage() {
-  var h = '<h3>⚙️ 设置</h3>'
+function openSettingsPage() { switchPage('settings'); }
+
+function renderSettings() {
+  var wrap = document.getElementById('settingsWrap');
+  if (!wrap) return;
+  var cur = document.documentElement.getAttribute('data-theme') || 'light';
+  var themeCards = THEMES.map(function(t) {
+    return '<div class="theme-card' + (t.id === cur ? ' active' : '') + '" onclick="setTheme(\'' + t.id + '\')">'
+      + '<div class="th-name">' + t.name + '<span class="th-check">✓</span></div>'
+      + '<div class="th-desc">' + t.desc + '</div>'
+      + '<div class="theme-swatch">' + t.swatch.map(function(c) { return '<span style="background:' + c + '"></span>'; }).join('') + '</div>'
+      + '</div>';
+  }).join('');
+  var h = '<div class="card" style="margin-bottom:16px;">'
     + '<div class="setting-section-title">通用</div>'
     + '<div class="setting-row"><div class="set-info"><div class="set-title">开机启动</div><div class="set-desc">登录 Windows 后自动运行 iKeeTeacherTool</div></div>'
     + '<div class="set-ctrl"><label class="toggle-switch"><input type="checkbox" id="setLoginStart" onchange="onSettingLoginToggle(this.checked)"><span class="tk-slider"></span></label></div></div>'
-    + '<div class="setting-row"><div class="set-info"><div class="set-title">修改密码</div><div class="set-desc">用于加密/解密所有本地数据</div></div>'
-    + '<div class="set-ctrl"><button class="btn btn-outline" onclick="openChangePwdModal()">修改</button></div></div>'
+    + '</div>'
+    + '<div class="card" style="margin-bottom:16px;">'
+    + '<div class="setting-section-title">外观 · 主题</div>'
+    + '<div class="theme-grid">' + themeCards + '</div>'
+    + '</div>'
+    + '<div class="card" style="margin-bottom:16px;">'
     + '<div class="setting-section-title">通知</div>'
     + '<div class="setting-row"><div class="set-info"><div class="set-title">系统通知</div><div class="set-desc">总开关：关闭后课表上课提醒、作业提醒、班级事务提醒将全部停止</div></div>'
     + '<div class="set-ctrl"><label class="toggle-switch"><input type="checkbox" id="setNotify" onchange="onSettingNotifyToggle(this.checked)"><span class="tk-slider"></span></label></div></div>'
+    + '</div>'
+    + '<div class="card" style="margin-bottom:16px;">'
     + '<div class="setting-section-title">窗口</div>'
     + '<div class="setting-row"><div class="set-info"><div class="set-title">点击关闭按钮时</div><div class="set-desc">主界面右上角 × 的行为</div></div>'
     + '<div class="set-ctrl"><div class="close-action-group">'
@@ -47,14 +66,100 @@ function openSettingsPage() {
     + '<button id="caMin" onclick="onSettingCloseAction(\'minimize\')">最小化到托盘</button>'
     + '<button id="caExit" onclick="onSettingCloseAction(\'exit\')">退出程序</button>'
     + '</div></div></div>'
+    + '</div>'
+    + '<div class="card">'
     + '<div class="setting-section-title">AI</div>'
     + '<div class="setting-row"><div class="set-info"><div class="set-title">本地模型</div><div class="set-desc">开启后可在「超级小助手」中离线对话；若电脑不满足运行条件，开关将不可用</div></div>'
     + '<div class="set-ctrl"><label class="toggle-switch"><input type="checkbox" id="setAiEnabled" onchange="onSettingAiToggle(this.checked)"><span class="tk-slider"></span></label></div></div>'
     + '<div id="setAiState" style="font-size:12px;color:var(--text3);margin-top:4px;"></div>'
-    + '<div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">完成</button></div>';
-  openModal(h);
+    + '</div>';
+  wrap.innerHTML = h;
   syncSettingsUI();
   refreshAiSettingState();
+}
+
+/* ===== 用户账号面板（头像入口） ===== */
+function getUserProfile() {
+  return {
+    name: (metaGet('user_name') || '大茂小可'),
+    avatar: metaGet('user_avatar') || ''
+  };
+}
+
+function refreshUserAvatar() {
+  var p = getUserProfile();
+  var img = document.getElementById('userAvatarImg');
+  var ch = document.getElementById('userAvatarChar');
+  var nm = document.getElementById('userBarName');
+  if (nm) nm.textContent = p.name;
+  if (img && ch) {
+    if (p.avatar) { img.src = p.avatar; img.style.display = 'block'; ch.style.display = 'none'; }
+    else { img.style.display = 'none'; ch.style.display = ''; ch.textContent = (p.name || '大').charAt(0); }
+  }
+}
+
+function openUserPanel() {
+  var p = getUserProfile();
+  var avatarHtml = p.avatar
+    ? '<img src="' + p.avatar + '" alt="">'
+    : (p.name || '大').charAt(0);
+  var h = '<h3>👤 我的账号</h3>'
+    + '<div class="up-row">'
+    + '<div class="up-avatar-edit" id="upAvatarEdit" onclick="pickUserAvatar()" title="点击更换头像">' + avatarHtml + '</div>'
+    + '<div style="flex:1;">'
+    + '<div class="form-group" style="margin-bottom:8px;"><label>昵称</label><input type="text" id="upName" value="' + esc(p.name) + '" placeholder="你的昵称"></div>'
+    + '<div style="font-size:12px;color:var(--text3);">账号：ikee002.top · 本地 AES 加密存储</div>'
+    + '</div>'
+    + '</div>'
+    + '<div class="setting-section-title">账号安全</div>'
+    + '<div class="setting-row"><div class="set-info"><div class="set-title">设置密码</div><div class="set-desc">用于加密/解密所有本地数据</div></div>'
+    + '<div class="set-ctrl"><button class="btn btn-outline" onclick="openChangePwdModal()">修改密码</button></div></div>'
+    + '<div class="setting-section-title">绑定小程序</div>'
+    + '<div class="setting-row"><div class="set-info"><div class="set-title">微信小程序</div><div class="set-desc">绑定后消息、考勤与班级数据可与小程序同步</div></div>'
+    + '<div class="set-ctrl"><span class="tag tag-pending">未绑定</span></div></div>'
+    + '<div class="qr-placeholder"><div class="qr-emoji">🔗</div><div>小程序二维码<br>小程序和配套软件正在开发中....</div></div>'
+    + '<div class="modal-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveUserProfile()">保存</button></div>';
+  openModal(h);
+}
+
+function saveUserProfile() {
+  var inp = document.getElementById('upName');
+  var name = (inp && inp.value || '').trim();
+  metaSet('user_name', name || '大茂小可');
+  refreshUserAvatar();
+  closeModal();
+  showToast('账号信息已保存');
+}
+
+function pickUserAvatar() {
+  var f = document.createElement('input');
+  f.type = 'file';
+  f.accept = 'image/*';
+  f.onchange = function() {
+    var file = f.files && f.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      var img = new Image();
+      img.onload = function() {
+        var size = 128;
+        var cv = document.createElement('canvas');
+        cv.width = size; cv.height = size;
+        var ctx = cv.getContext('2d');
+        var s = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+        var data = cv.toDataURL('image/jpeg', 0.85);
+        metaSet('user_avatar', data);
+        refreshUserAvatar();
+        var ed = document.getElementById('upAvatarEdit');
+        if (ed) ed.innerHTML = '<img src="' + data + '" alt="">';
+        showToast('头像已更新');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  f.click();
 }
 
 function syncSettingsUI() {
@@ -214,7 +319,11 @@ if (typeof hasBridge === 'function' && hasBridge() && ikee.onCloseAsk) {
 }
 
 function showCloseAskModal() {
-  if (document.getElementById('closeAskRemember')) return; // 已在弹窗中，避免重复
+  // 仅当关闭询问弹窗正在显示时才跳过。
+  // 注意：closeModal() 只隐藏遮罩、不清空 DOM，#closeAskRemember 会残留，
+  // 不能只判断元素是否存在，否则最小化到托盘再恢复后点 × 会被静默吞掉。
+  var ov = document.getElementById('modalOverlay');
+  if (ov && ov.classList.contains('show') && document.getElementById('closeAskRemember')) return;
   var h = '<h3>🌙 关闭主界面</h3>'
     + '<p style="font-size:14px;line-height:1.8;margin:6px 0 4px;">要退出 <b>iKeeTeacherTool</b>，还是最小化到系统托盘继续运行？</p>'
     + '<div class="close-ask-actions">'
