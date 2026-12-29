@@ -1,23 +1,23 @@
 {
-  "version": "3.2.13",
-  "tag_name": "v3.2.13",
-  "published_at": "2026-12-29T01:10:59Z",
-  "notes": "## v3.2.13 更新内容\n\n### 课表\n- **双时间列课表按节次自动匹配时间轴**：每一节课根据当天课程内容自动识别用哪列时间：\n  - 课程含「高 / 初」（如 高一4、初一6）→ 按**初高中**列时间识别\n  - 数字开头（如 5.2、7.4、3.1）→ 按**小学**列时间识别\n  - 都不匹配（例会、升旗、空格）→ 两列时间任一命中即识别\n  - 自动识别会核对时间列表头（小学 / 初高中），列顺序不同也能正确对应\n- 右键编辑课程弹窗的「上课时间轴」改为**按节次**设置：自动匹配 / 第1列 / 第2列，本节课单独生效\n- 之前按班级设置的时间轴保留为未单独设置节课的默认值\n- 仪表盘「当前正在上课」与课表当前节次高亮均按逐节匹配结果展示，单时间模式不受影响\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.13.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`f943ebc664dc10917f6458a95b899c96b1b771c16e77c714d3daa8e74b7ab352`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
+  "version": "3.2.14",
+  "tag_name": "v3.2.14",
+  "published_at": "2026-12-29T08:52:00Z",
+  "notes": "## v3.2.14 更新内容\n\n### 新增 · 项目管理器\n- 侧边栏新增「🚀 项目管理器」，适合运动会筹备、文艺汇演、小组课题、班务分工等场景\n- 项目看板：**待办 / 进行中 / 已完成** 三栏，任务可拖拽换栏\n- 任务支持负责人（来自学生名册）、截止日期、优先级、备注\n- 项目卡片展示进度条、截止提醒、最新节点；仪表盘同步显示进行中项目进度\n- **项目节点时间线**：按日期记录关键进展（完成 / 提交 / 评审），任务拖入「已完成」自动补一条\n- 项目/任务截止到期会发系统通知（任务当天 8:00、项目前 3 天与当天）\n\n### 修复 · 侧边栏\n- 修复「编辑侧边栏」拖拽排序后菜单项跑到错误分区的问题：现在按分区分组重建，**每个菜单项永远归属自己的分区标题**，分区标题不再错位\n\n### 优化 · 自动更新\n- 新增国内加速节点（gh.ddlc.top 等），检测到新版本后**后台并发测速并预选最快链路**，点「立即更新」直接下载\n- 下载失败自动回退到其他下载源\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.14.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`1d34c7a742a04205263ff8b06b39823ff9c0e6dbe4eebec5683961205e3594ad`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.13.exe",
-      "size": 1228794065,
-      "sha256": "f943ebc664dc10917f6458a95b899c96b1b771c16e77c714d3daa8e74b7ab352",
+      "name": "iKeeTeacherTool.Setup.3.2.14.exe",
+      "size": 1228658245,
+      "sha256": "1d34c7a742a04205263ff8b06b39823ff9c0e6dbe4eebec5683961205e3594ad",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.13.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.14.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe.sha256"
       ]
     }
   ]
