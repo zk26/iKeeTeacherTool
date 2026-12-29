@@ -1,23 +1,23 @@
 {
-  "version": "3.2.12",
-  "tag_name": "v3.2.12",
-  "published_at": "2026-12-29T00:51:37Z",
-  "notes": "## v3.2.12 更新内容\n\n### 课表\n- **双时间列课表支持选择上课时间轴**：当课表为双时间模式（如「小学 / 初高中」两列时间对照）时，右键编辑课程弹窗新增「上课时间轴」选择器，可按班级选择：\n  - **自动匹配**：两列时间任一命中当前时刻即识别为当前节次（默认）\n  - **指定第 1 列 / 第 2 列时间**：严格按所选时间列识别「当前正在上课」\n- 选择按班级独立保存：课表即使全局共享，不同班级也可各自跟随不同的时间列\n- 仪表盘「当前正在上课」卡片显示的时间跟随实际命中的时间列，课表当前节次高亮同步生效\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.12.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`0ce4cbb081f2b7ea59bf0cd9981ca551d817ba793171df19ab1c705aa4019320`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
+  "version": "3.2.13",
+  "tag_name": "v3.2.13",
+  "published_at": "2026-12-29T01:10:59Z",
+  "notes": "## v3.2.13 更新内容\n\n### 课表\n- **双时间列课表按节次自动匹配时间轴**：每一节课根据当天课程内容自动识别用哪列时间：\n  - 课程含「高 / 初」（如 高一4、初一6）→ 按**初高中**列时间识别\n  - 数字开头（如 5.2、7.4、3.1）→ 按**小学**列时间识别\n  - 都不匹配（例会、升旗、空格）→ 两列时间任一命中即识别\n  - 自动识别会核对时间列表头（小学 / 初高中），列顺序不同也能正确对应\n- 右键编辑课程弹窗的「上课时间轴」改为**按节次**设置：自动匹配 / 第1列 / 第2列，本节课单独生效\n- 之前按班级设置的时间轴保留为未单独设置节课的默认值\n- 仪表盘「当前正在上课」与课表当前节次高亮均按逐节匹配结果展示，单时间模式不受影响\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.13.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`f943ebc664dc10917f6458a95b899c96b1b771c16e77c714d3daa8e74b7ab352`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.12.exe",
-      "size": 1228794013,
-      "sha256": "0ce4cbb081f2b7ea59bf0cd9981ca551d817ba793171df19ab1c705aa4019320",
+      "name": "iKeeTeacherTool.Setup.3.2.13.exe",
+      "size": 1228794065,
+      "sha256": "f943ebc664dc10917f6458a95b899c96b1b771c16e77c714d3daa8e74b7ab352",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.12/iKeeTeacherTool.Setup.3.2.12.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.12/iKeeTeacherTool.Setup.3.2.12.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.12.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.13.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.12/iKeeTeacherTool.Setup.3.2.12.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.12/iKeeTeacherTool.Setup.3.2.12.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.13/iKeeTeacherTool.Setup.3.2.13.exe.sha256"
       ]
     }
   ]
