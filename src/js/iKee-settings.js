@@ -1,12 +1,14 @@
 /* 设置面板：开机启动 · 密码修改 · 系统通知总开关 · 关闭主界面 · AI 配置 */
 
-var APP_SETTINGS = { notify: true, aiEnabled: false, closeAction: 'ask' };
+var APP_SETTINGS = { notify: true, notifyTypes: { timetable: true, homework: true, todo: true, project: true }, aiEnabled: false, closeAction: 'ask' };
 
 function loadAppSettings() {
   var n = metaGet('setting_notify');
   var a = metaGet('setting_aiEnabled');
+  var nt = metaGet('setting_notify_types');
   if (n !== undefined && n !== null) APP_SETTINGS.notify = !!n;
   if (a !== undefined && a !== null) APP_SETTINGS.aiEnabled = !!a;
+  if (nt && typeof nt === 'object') APP_SETTINGS.notifyTypes = Object.assign(APP_SETTINGS.notifyTypes, nt);
   if (typeof refreshUserAvatar === 'function') refreshUserAvatar();
   if (hasBridge() && ikee.settingsGet) {
     ikee.settingsGet().then(function(s) {
@@ -23,6 +25,7 @@ function loadAppSettings() {
 function saveAppSettings() {
   metaSet('setting_notify', APP_SETTINGS.notify);
   metaSet('setting_aiEnabled', APP_SETTINGS.aiEnabled);
+  metaSet('setting_notify_types', APP_SETTINGS.notifyTypes);
   if (hasBridge() && ikee.settingsSet) {
     ikee.settingsSet({ aiEnabled: APP_SETTINGS.aiEnabled }).catch(function() {});
   }
@@ -55,8 +58,12 @@ function renderSettings() {
     + '</div>'
     + '<div class="card" style="margin-bottom:16px;">'
     + '<div class="setting-section-title">通知</div>'
-    + '<div class="setting-row"><div class="set-info"><div class="set-title">系统通知</div><div class="set-desc">总开关：关闭后课表上课提醒、作业提醒、班级事务提醒将全部停止</div></div>'
+    + '<div class="setting-row"><div class="set-info"><div class="set-title">系统通知</div><div class="set-desc">总开关：关闭后所有系统提醒将全部停止</div></div>'
     + '<div class="set-ctrl"><label class="toggle-switch"><input type="checkbox" id="setNotify" onchange="onSettingNotifyToggle(this.checked)"><span class="tk-slider"></span></label></div></div>'
+    + NOTIFY_TYPE_DEFS.map(function(d) {
+      return '<div class="setting-row notify-sub-row"><div class="set-info"><div class="set-title">' + d.label + '</div><div class="set-desc">' + d.desc + '</div></div>'
+        + '<div class="set-ctrl"><label class="toggle-switch"><input type="checkbox" id="setNotifyType_' + d.key + '" onchange="onSettingNotifyType(\'' + d.key + '\', this.checked)"><span class="tk-slider"></span></label></div></div>';
+    }).join('')
     + '</div>'
     + '<div class="card" style="margin-bottom:16px;">'
     + '<div class="setting-section-title">窗口</div>'
@@ -162,11 +169,22 @@ function pickUserAvatar() {
   f.click();
 }
 
+var NOTIFY_TYPE_DEFS = [
+  { key: 'timetable', label: '上课提醒', desc: '按课表时间：上课前 5 分钟与准点开课各提醒一次（含周末）' },
+  { key: 'homework', label: '作业截止提醒', desc: '作业截止当天按设置的提醒时间通知' },
+  { key: 'todo', label: '班级事务提醒', desc: '待办到期或到达指定提醒时间时通知' },
+  { key: 'project', label: '项目提醒', desc: '项目管理器：任务当天截止、项目截止前 3 天与当天通知' }
+];
+
 function syncSettingsUI() {
   var login = document.getElementById('setLoginStart');
   var notify = document.getElementById('setNotify');
   var ai = document.getElementById('setAiEnabled');
   if (notify) notify.checked = APP_SETTINGS.notify;
+  NOTIFY_TYPE_DEFS.forEach(function(d) {
+    var el = document.getElementById('setNotifyType_' + d.key);
+    if (el) el.checked = APP_SETTINGS.notifyTypes[d.key] !== false;
+  });
   if (ai) ai.checked = APP_SETTINGS.aiEnabled;
   if (login) {
     login.disabled = !hasBridge() || !ikee.settingsGet;
@@ -195,7 +213,13 @@ function onSettingLoginToggle(on) {
 function onSettingNotifyToggle(on) {
   APP_SETTINGS.notify = on;
   saveAppSettings();
+  syncSettingsUI();
   showToast(on ? '系统通知已开启' : '系统通知已关闭，所有提醒将停止');
+}
+
+function onSettingNotifyType(key, on) {
+  APP_SETTINGS.notifyTypes[key] = on;
+  saveAppSettings();
 }
 
 function onSettingAiToggle(on) {

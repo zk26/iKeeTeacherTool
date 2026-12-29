@@ -16,8 +16,10 @@ const GITEE_REDIRECTS = ['gitee.com', 'raw.giteeusercontent.com', 'gitee-release
 const MIRROR_REDIRECTS = GITHUB_REDIRECTS.concat(GITEE_REDIRECTS);
 // latest.json 未提供 urls 时的兜底下载基地址（正常情况下不会走到）
 const FALLBACK_ASSETS = 'https://github.com/' + githubRepo + '/releases/download/';
-// 国内下载加速代理（实测可用；最终完整性由 SHA-256 校验兜底）
-const PROXY_PREFIXES = ['https://ghfast.top/', 'https://gh-proxy.com/'];
+// 国内下载加速代理（最终完整性由 SHA-256 校验兜底）。
+// 2026-12 实测：gh.ddlc.top 可直连且速度稳定；ghfast.top / gh-proxy.com 在部分网络被污染或超时，
+// 全部保留为候选，下载前会并发测速自动选最快的一条。
+const PROXY_PREFIXES = ['https://gh.ddlc.top/', 'https://ghfast.top/', 'https://gh-proxy.com/', 'https://ghproxy.net/', 'https://ghproxy.cc/'];
 
 /* 更新源按顺序尝试：先元数据镜像（国内可直连，秒级返回），再官方 API。
    latest.json 由发布 workflow 自动生成，多个 CDN 分发同一份内容；
@@ -144,7 +146,8 @@ function releaseInfo(source, release) {
     notes: String(release.body || release.notes || '').slice(0, 3000),
     urls,
     checksumUrl,
-    sha256
+    sha256,
+    size: Number(asset.size) || 0
   };
 }
 
@@ -244,7 +247,7 @@ function createUpdater(fetch, currentVersion, updateStatus) {
         successful++;
         if (candidate) {
           // 检测到新版本后立即后台测速预选最快下载节点，点「立即更新」时无需再等
-          rankedPromise = rankUrls(candidate.urls, true)
+          rankedPromise = rankUrls(candidate.urls, true, candidate.size)
             .then(urls => ({ version: candidate.version, urls }))
             .catch(() => undefined);
           return { version: candidate.version, notes: candidate.notes, source: source.name };
@@ -322,7 +325,7 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     try { return new URL(url).host; } catch (e) { return url; }
   }
 
-  async function probeUrl(url, timeoutMs) {
+  async function probeUrl(url, timeoutMs, expectedSize) {
     const t0 = Date.now();
     const response = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(timeoutMs),
       headers: { 'Range': 'bytes=0-1023', 'User-Agent': 'iKeeTeacherTool/' + currentVersion } });
@@ -332,14 +335,27 @@ function createUpdater(fetch, currentVersion, updateStatus) {
     try { await reader.cancel(); } catch (e) {}
     if (!response.ok && response.status !== 206) throw new Error('HTTP ' + response.status);
     if (first.done) throw new Error('无响应数据');
+    // 防假镜像：部分失效代理会返回 200 网页或大小不符的响应，
+    // 测速阶段直接淘汰，避免下载完成后才被 SHA-256 校验打回
+    const ct = response.headers.get('content-type') || '';
+    if (/text\/html/i.test(ct)) throw new Error('返回的是网页而非安装包');
+    if (expectedSize > 0) {
+      const cr = /bytes\s+\d+-\d+\/(\d+)/i.exec(response.headers.get('content-range') || '');
+      if (cr) {
+        if (Number(cr[1]) !== expectedSize) throw new Error('文件大小不符');
+      } else {
+        const cl = Number(response.headers.get('content-length'));
+        if (cl > 0 && cl !== expectedSize) throw new Error('文件大小不符');
+      }
+    }
     return ms;
   }
 
   /* 并发探测全部候选节点，按首块响应耗时排序 */
-  async function rankUrls(urls, quiet) {
+  async function rankUrls(urls, quiet, expectedSize) {
     if (!quiet) updateStatus('正在测速 ' + urls.length + ' 个下载节点，选择最快的一条…');
     const probed = await Promise.all(urls.map(async url => {
-      try { return { url, ms: await probeUrl(url, 8000) }; }
+      try { return { url, ms: await probeUrl(url, 8000, expectedSize || 0) }; }
       catch (e) { return { url, ms: Infinity }; }
     }));
     probed.sort((a, b) => a.ms - b.ms);
@@ -363,7 +379,7 @@ function createUpdater(fetch, currentVersion, updateStatus) {
         ordered = pre.urls;
       }
     }
-    if (!ordered) ordered = await rankUrls(release.urls);
+    if (!ordered) ordered = await rankUrls(release.urls, false, release.size);
     let failure;
     for (const url of ordered) {
       if (cancelled) throw new Error('下载已取消');
