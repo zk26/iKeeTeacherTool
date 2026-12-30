@@ -373,7 +373,7 @@ function applySidebarConfig(){
     '📊 常用':['dashboard','schedule','seats'],
     '🏫 班级管理':['students','todos','attendance','classrecord','scores','homework','communication'],
     '⚙️ 系统':['remotecall','projects','assistant','multiclass','push','backup'],
-    '📌 其他':['about','settings']
+    '📌 其他':['settings','about']
   };
   var byPage={};Array.from(nav.querySelectorAll('.nav-item')).forEach(function(item){byPage[item.dataset.page]=item;});
   // 分区归属：优先用保存的分组；否则用默认分区（旧配置或新增项都按默认归位，不跨区）
