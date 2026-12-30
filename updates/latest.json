@@ -1,23 +1,23 @@
 {
-  "version": "3.2.16",
-  "tag_name": "v3.2.16",
-  "published_at": "2026-12-30T01:52:47Z",
-  "notes": "## v3.2.16 更新内容\n\n### 🛠 修复\n- **检查更新弹窗时序**：点击「关于」页版本号检查到新版本时，立即弹出更新弹窗（此前只弹吐司提示，需二次进入才弹窗）\n\n### ✨ 新增\n- **项目管理器 · 全局共享**：项目管理器页头新增「🌐 共享全局」按钮，开启后所有班级共用一份项目看板（含任务与节点记录），取消共享时各班保留副本\n- **账号面板 · 小程序绑定二维码**：账号面板居中展示绑定码，采用自研 HexaLoom 六织码生成；绑定 token 使用 SHA-256（机器随机盐 + 主机名 + 系统用户 + 账号昵称 + 固定盐），每台设备每个账号的绑定码均不相同\n\n### 📦 安装包\n- 下载 `iKeeTeacherTool Setup 3.2.16.exe`（约 1.15 GB）\n- SHA-256：`fea736debf65a6ae2d9dc9a344a562fcd35e78c247c33557c54714260417bbe7`\n",
+  "version": "3.2.17",
+  "tag_name": "v3.2.17",
+  "published_at": "2026-12-30T02:46:07Z",
+  "notes": "## v3.2.17 更新内容\n\n### 新增 · 通知控制\n- **弹窗提示开关**：设置页通知区新增总开关，关闭后应用内不再弹出任何提示弹窗\n- **系统通知灰化联动**：系统通知总开关关闭时，下方各提醒类型灰化禁用；重新打开后恢复各自原来的开关状态\n\n### 新增 · 侧边栏更新入口\n- 侧边栏标识改为版本号，点击即可检查更新\n- 有可更新版本但未安装时，版本号右上角显示红点提醒\n- 选择「后台运行 / 空闲时间更新」时，版本号下方显示下载进度条，下载完成自动进入安装\n\n### 优化 · 更新体验\n- 站内静默安装后，新版本首次启动会弹窗告知更新成功与否；安装未完成时给出原因提示\n\n### 修复\n- 修复桌面快捷方式与应用图标显示为默认图标的问题\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.17.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`864036df872d79fd6285a51073ee7d6fe6efdefee4dea73ed42c5d65cad6c15e`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.16.exe",
-      "size": 1228665730,
-      "sha256": "fea736debf65a6ae2d9dc9a344a562fcd35e78c247c33557c54714260417bbe7",
+      "name": "iKeeTeacherTool.Setup.3.2.17.exe",
+      "size": 1228809367,
+      "sha256": "864036df872d79fd6285a51073ee7d6fe6efdefee4dea73ed42c5d65cad6c15e",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.17/iKeeTeacherTool.Setup.3.2.17.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.17/iKeeTeacherTool.Setup.3.2.17.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.16.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.17.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.17/iKeeTeacherTool.Setup.3.2.17.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.17/iKeeTeacherTool.Setup.3.2.17.exe.sha256"
       ]
     }
   ]
