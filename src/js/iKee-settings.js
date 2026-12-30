@@ -1,12 +1,14 @@
 /* 设置面板：开机启动 · 密码修改 · 系统通知总开关 · 关闭主界面 · AI 配置 */
 
-var APP_SETTINGS = { notify: true, notifyTypes: { timetable: true, homework: true, todo: true, project: true }, aiEnabled: false, closeAction: 'ask' };
+var APP_SETTINGS = { notify: true, popup: true, notifyTypes: { timetable: true, homework: true, todo: true, project: true }, aiEnabled: false, closeAction: 'ask' };
 
 function loadAppSettings() {
   var n = metaGet('setting_notify');
+  var p = metaGet('setting_popup');
   var a = metaGet('setting_aiEnabled');
   var nt = metaGet('setting_notify_types');
   if (n !== undefined && n !== null) APP_SETTINGS.notify = !!n;
+  if (p !== undefined && p !== null) APP_SETTINGS.popup = !!p;
   if (a !== undefined && a !== null) APP_SETTINGS.aiEnabled = !!a;
   if (nt && typeof nt === 'object') APP_SETTINGS.notifyTypes = Object.assign(APP_SETTINGS.notifyTypes, nt);
   if (typeof refreshUserAvatar === 'function') refreshUserAvatar();
@@ -24,6 +26,7 @@ function loadAppSettings() {
 
 function saveAppSettings() {
   metaSet('setting_notify', APP_SETTINGS.notify);
+  metaSet('setting_popup', APP_SETTINGS.popup);
   metaSet('setting_aiEnabled', APP_SETTINGS.aiEnabled);
   metaSet('setting_notify_types', APP_SETTINGS.notifyTypes);
   if (hasBridge() && ikee.settingsSet) {
@@ -32,6 +35,7 @@ function saveAppSettings() {
 }
 
 function settingsNotifyEnabled() { return APP_SETTINGS.notify; }
+function settingsPopupEnabled() { return APP_SETTINGS.popup !== false; }
 function settingsAiEnabled() { return APP_SETTINGS.aiEnabled; }
 
 function openSettingsPage() { switchPage('settings'); }
@@ -58,6 +62,8 @@ function renderSettings() {
     + '</div>'
     + '<div class="card" style="margin-bottom:16px;">'
     + '<div class="setting-section-title">通知</div>'
+    + '<div class="setting-row"><div class="set-info"><div class="set-title">弹窗提示</div><div class="set-desc">应用内弹窗提示开关：关闭后将不再弹出任何提示弹窗</div></div>'
+    + '<div class="set-ctrl"><label class="toggle-switch"><input type="checkbox" id="setPopup" onchange="onSettingPopupToggle(this.checked)"><span class="tk-slider"></span></label></div></div>'
     + '<div class="setting-row"><div class="set-info"><div class="set-title">系统通知</div><div class="set-desc">总开关：关闭后所有系统提醒将全部停止</div></div>'
     + '<div class="set-ctrl"><label class="toggle-switch"><input type="checkbox" id="setNotify" onchange="onSettingNotifyToggle(this.checked)"><span class="tk-slider"></span></label></div></div>'
     + NOTIFY_TYPE_DEFS.map(function(d) {
@@ -288,11 +294,19 @@ var NOTIFY_TYPE_DEFS = [
 function syncSettingsUI() {
   var login = document.getElementById('setLoginStart');
   var notify = document.getElementById('setNotify');
+  var popup = document.getElementById('setPopup');
   var ai = document.getElementById('setAiEnabled');
   if (notify) notify.checked = APP_SETTINGS.notify;
+  if (popup) popup.checked = APP_SETTINGS.popup !== false;
   NOTIFY_TYPE_DEFS.forEach(function(d) {
     var el = document.getElementById('setNotifyType_' + d.key);
-    if (el) el.checked = APP_SETTINGS.notifyTypes[d.key] !== false;
+    if (el) {
+      // 各子项记住自己的开/关状态；总开关关闭时整个灰化禁用，恢复打开后回到原状态
+      el.checked = APP_SETTINGS.notifyTypes[d.key] !== false;
+      el.disabled = !APP_SETTINGS.notify;
+      var row = el.closest('.setting-row');
+      if (row) row.classList.toggle('row-disabled', !APP_SETTINGS.notify);
+    }
   });
   if (ai) ai.checked = APP_SETTINGS.aiEnabled;
   if (login) {
@@ -324,6 +338,12 @@ function onSettingNotifyToggle(on) {
   saveAppSettings();
   syncSettingsUI();
   showToast(on ? '系统通知已开启' : '系统通知已关闭，所有提醒将停止');
+}
+
+function onSettingPopupToggle(on) {
+  showToast(on ? '弹窗提示已开启' : '弹窗提示已关闭，将不再弹出提示'); // 先提示再生效，否则提示会被自己拦下
+  APP_SETTINGS.popup = on;
+  saveAppSettings();
 }
 
 function onSettingNotifyType(key, on) {

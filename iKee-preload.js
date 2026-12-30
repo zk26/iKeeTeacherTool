@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('ikee', {
   checkUpdates: () => ipcRenderer.invoke('ikee:update-check'),
   chooseUpdate: choice => ipcRenderer.invoke('ikee:update-choice', choice),
   cancelUpdate: () => ipcRenderer.invoke('ikee:update-cancel'),
+  updateDone: () => ipcRenderer.invoke('ikee:update-done'),
   onUpdateState: cb => ipcRenderer.on('ikee:update-state', (event, state) => cb(state)),
   onUpdateFlush: cb => ipcRenderer.on('ikee:update-flush', () => cb()),
   updateFlushed: saved => ipcRenderer.send('ikee:update-flushed', saved),

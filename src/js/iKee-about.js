@@ -34,10 +34,64 @@ async function renderAbout() {
 let aboutUpdateState;
 let updModalOpen = false; // 当前 modal 是否为更新相关弹窗
 let updModalKind = null; // 当前更新弹窗类型：offer / progress / fail
+let updSidebarBg = false; // 用户点了「后台运行/空闲时间更新」：侧边栏显示下载进度条
+let updResultShown = false; // 更新结果弹窗（成功/未完成）只弹一次
 let aboutUserCheck = false; // 本次检查是否由用户点击触发（只有触发的才用吐司提示结果）
+
+/* 侧边栏版本号联动：有未安装的更新时显示红点；后台下载时显示进度条 */
+function syncSidebarUpdateUI(state) {
+  var dot = document.getElementById('verDot');
+  if (dot) dot.style.display = (state && state.offer) ? 'block' : 'none';
+  var prog = document.getElementById('verProgress');
+  var fill = document.getElementById('verProgressFill');
+  if (!prog || !fill) return;
+  if (state && state.busy && updSidebarBg) {
+    prog.style.display = 'block';
+    var m = String(state.status || '').match(/(\d{1,3})%/);
+    if (m) {
+      fill.style.width = Math.min(100, parseInt(m[1], 10)) + '%';
+      prog.classList.remove('indeterminate');
+    } else {
+      prog.classList.add('indeterminate');
+    }
+  } else {
+    prog.style.display = 'none';
+    if (!state || !state.busy) updSidebarBg = false;
+  }
+}
+
+/* 侧边栏版本号：取自应用实际版本 */
+function loadSidebarVersion() {
+  var el = document.getElementById('sidebarVersionText');
+  if (!el) return;
+  if (hasBridge() && ikee.info) {
+    ikee.info().then(function(info) {
+      if (info && info.appVersion) el.textContent = 'v' + info.appVersion;
+    }).catch(function() {});
+  }
+}
+loadSidebarVersion();
+
+/* 站内静默安装的结果反馈：新版本首次启动时由 update-done 拉取结果并弹出 */
+function openUpdateResultModal(r) {
+  if (updResultShown) return;
+  // 若更新相关弹窗（offer/进度/失败）正在展示，等其关闭后再弹结果
+  if (updModalOpen) { setTimeout(() => openUpdateResultModal(r), 3000); return; }
+  updResultShown = true;
+  if (r.ok) {
+    openModal('<h3>✅ 更新成功</h3><p class="update-status">' + esc(r.status) + '</p>'
+      + '<p style="font-size:12px;color:var(--text3);">数据已自动保留，无需重新配置。</p>'
+      + '<div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">好的</button></div>');
+  } else {
+    openModal('<h3>⚠️ 自动更新未完成</h3><p class="update-status">' + esc(r.status) + '</p>'
+      + '<p style="font-size:12px;color:var(--text3);">安装程序未能完成升级（常见原因为网络中断或安全软件拦截），当前版本仍可正常使用，可稍后重新检查更新。</p>'
+      + '<div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">知道了</button></div>');
+  }
+}
 
 function renderUpdateState(state) {
   aboutUpdateState = state;
+  syncSidebarUpdateUI(state);
   const verBtn = document.getElementById('aboutVerBtn');
   if (verBtn) {
     verBtn.style.opacity = state?.busy ? '0.5' : '1';
@@ -109,6 +163,7 @@ function openUpdateProgressModal(st) {
 function cancelUpdateModal() {
   updModalOpen = false;
   updModalKind = null;
+  updSidebarBg = false;
   closeModal();
   if (hasBridge() && ikee.cancelUpdate) ikee.cancelUpdate().catch(() => {});
 }
@@ -127,12 +182,13 @@ function chooseUpdateModal(choice) {
   updModalOpen = false;
   updModalKind = null;
   closeModal();
+  if (choice === 'idle') updSidebarBg = true; // 空闲时间更新：后台进行，侧边栏显示进度
   if (hasBridge() && ikee.chooseUpdate) ikee.chooseUpdate(choice).catch(() => showToast('未能提交更新选择'));
   if (choice === 'cancel') showToast('已取消本次更新');
 }
 
 function retryUpdateModal() { chooseUpdateModal('now'); }
-function closeUpdateProgress() { updModalOpen = false; updModalKind = null; closeModal(); }
+function closeUpdateProgress() { updModalOpen = false; updModalKind = null; updSidebarBg = true; closeModal(); syncSidebarUpdateUI(aboutUpdateState); }
 
 /* 主进程安装前要求保存数据：保存后应答，5 秒内未应答更新会中止 */
 if (hasBridge() && ikee.onUpdateFlush && ikee.updateFlushed) {
@@ -162,6 +218,12 @@ if (hasBridge() && ikee.updateState) {
   ikee.updateState().then(state => {
     if (!aboutUpdateState && state) renderUpdateState(state);
   }).catch(() => {});
+  // 站内更新为静默安装：新版本首次启动时弹窗告知用户安装成功与否
+  if (ikee.updateDone) {
+    ikee.updateDone().then(r => {
+      if (r && r.done) openUpdateResultModal(r);
+    }).catch(() => {});
+  }
 } else {
   aboutUpdateState = { status: '自动更新适用于 Windows 安装版', unavailable: true };
 }

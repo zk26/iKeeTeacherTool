@@ -6,6 +6,9 @@ node_modules/
 dist/
 dist_new/
 dist_build/
+dist_*/
+win-unpacked/
+*.blockmap
 *.zip
 
 # OS files

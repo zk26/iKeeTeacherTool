@@ -578,6 +578,11 @@ async function installUpdate(waitForIdle) {
       });
     });
     keepInstaller = true;
+    // 写更新标记：新版本首次启动时据此弹「更新成功 / 未完成」弹窗，让用户明确知晓安装结果
+    try {
+      fs.writeFileSync(path.join(app.getPath('userData'), 'update-flag.json'),
+        JSON.stringify({ to: app.getVersion(), at: Date.now() }));
+    } catch (e) {}
     destroyMain();
   } catch (error) {
     updateFailed = true;
@@ -625,6 +630,23 @@ function registerUpdateIpc() {
     if (!isMainFrame(event)) return false;
     // 取消当前下载：中止请求、清理临时文件，installUpdate 会捕获“已取消”并还原状态
     return !!(updater && updater.cancelDownload());
+  });
+  // 更新结果反馈：站内更新为静默安装，新版本首次启动时读取标记，向用户弹窗告知安装成功与否
+  ipcMain.handle('ikee:update-done', event => {
+    if (!isMainFrame(event)) return { done: false };
+    const flagFile = path.join(app.getPath('userData'), 'update-flag.json');
+    let flag = null;
+    try { flag = JSON.parse(fs.readFileSync(flagFile, 'utf8')); } catch (err) { flag = null; }
+    fs.promises.rm(flagFile, { force: true }).catch(() => {});
+    if (!flag || !flag.to) return { done: false };
+    const ok = flag.to !== app.getVersion();
+    return {
+      done: true,
+      ok: ok,
+      status: ok
+        ? '已从 v' + flag.to + ' 升级到 v' + app.getVersion()
+        : '上次自动更新未完成，当前仍是 v' + app.getVersion() + '，可点击关于页版本号重新检查更新'
+    };
   });
   ipcMain.on('ikee:update-flushed', (event, saved) => {
     if (isMainFrame(event) && updateFlush) updateFlush(saved === true);
