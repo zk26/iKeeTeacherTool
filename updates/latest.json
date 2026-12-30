@@ -1,23 +1,23 @@
 {
-  "version": "3.2.15",
-  "tag_name": "v3.2.15",
-  "published_at": "2026-12-30T01:22:16Z",
-  "notes": "## v3.2.15 更新内容\n\n### 修复 · 侧边栏\n- **默认顺序固定**：项目管理器归入「系统」分区（远程叫班之后），「班级管理」不再显示项目管理器\n- 修复侧边栏编辑模式跨区拖拽保存后、重启时菜单项被拉回原分区的问题——现在自定义布局（含跨区移动）完整保留\n- 修复旧配置升级后分区标题与菜单项错位的问题\n\n### 优化 · 侧边栏排序算法\n- 按分区分组重建：每个菜单项永远归属自己的分区标题，分区标题不再错位\n- 未保存排序时按默认布局展示；后续新增功能页自动归入默认分区\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.15.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`8ccbcc81ac1fb5aecea953de3efc26c4318c4be5c1b51f55829c4e452b8cee50`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
+  "version": "3.2.16",
+  "tag_name": "v3.2.16",
+  "published_at": "2026-12-30T01:52:47Z",
+  "notes": "## v3.2.16 更新内容\n\n### 🛠 修复\n- **检查更新弹窗时序**：点击「关于」页版本号检查到新版本时，立即弹出更新弹窗（此前只弹吐司提示，需二次进入才弹窗）\n\n### ✨ 新增\n- **项目管理器 · 全局共享**：项目管理器页头新增「🌐 共享全局」按钮，开启后所有班级共用一份项目看板（含任务与节点记录），取消共享时各班保留副本\n- **账号面板 · 小程序绑定二维码**：账号面板居中展示绑定码，采用自研 HexaLoom 六织码生成；绑定 token 使用 SHA-256（机器随机盐 + 主机名 + 系统用户 + 账号昵称 + 固定盐），每台设备每个账号的绑定码均不相同\n\n### 📦 安装包\n- 下载 `iKeeTeacherTool Setup 3.2.16.exe`（约 1.15 GB）\n- SHA-256：`fea736debf65a6ae2d9dc9a344a562fcd35e78c247c33557c54714260417bbe7`\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.15.exe",
-      "size": 1228658607,
-      "sha256": "8ccbcc81ac1fb5aecea953de3efc26c4318c4be5c1b51f55829c4e452b8cee50",
+      "name": "iKeeTeacherTool.Setup.3.2.16.exe",
+      "size": 1228665730,
+      "sha256": "fea736debf65a6ae2d9dc9a344a562fcd35e78c247c33557c54714260417bbe7",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.15.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.16.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.16/iKeeTeacherTool.Setup.3.2.16.exe.sha256"
       ]
     }
   ]
