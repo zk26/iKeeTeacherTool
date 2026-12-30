@@ -331,6 +331,10 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .up-avatar-edit img{width:100%;height:100%;object-fit:cover;}
 .qr-placeholder{width:168px;height:168px;border:2px dashed var(--border-hi);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--text3);font-size:12px;background:var(--tag-bg);margin:10px 0;text-align:center;line-height:1.6;}
 .qr-placeholder .qr-emoji{font-size:34px;}
+.bind-qr-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px auto;}
+.bind-qr-box{width:216px;height:216px;border:2px dashed var(--border-hi);border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--text3);font-size:12px;background:var(--tag-bg);overflow:hidden;line-height:1.6;text-align:center;}
+.bind-qr-box canvas{max-width:100%;max-height:100%;}
+.bind-qr-tip{font-size:12px;color:var(--text3);text-align:center;}
 .up-row{display:flex;gap:18px;align-items:center;margin-bottom:6px;}
 
 .user-bar{display:flex;align-items:center;gap:9px;flex:1;min-width:0;cursor:pointer;padding:5px 8px;border-radius:var(--r-sm);transition:background var(--tr);}

@@ -33,6 +33,7 @@ async function renderAbout() {
 
 let aboutUpdateState;
 let updModalOpen = false; // 当前 modal 是否为更新相关弹窗
+let updModalKind = null; // 当前更新弹窗类型：offer / progress / fail
 let aboutUserCheck = false; // 本次检查是否由用户点击触发（只有触发的才用吐司提示结果）
 
 function renderUpdateState(state) {
@@ -47,8 +48,11 @@ function renderUpdateState(state) {
     const st = state.status || '';
     const meaningful = st.indexOf('下载') >= 0 || st.indexOf('安装') >= 0 || st.indexOf('保存') >= 0;
     if (updModalOpen) {
-      const el = document.getElementById('updLive');
-      if (el) el.textContent = st || '准备中…';
+      if (updModalKind === 'offer') { updModalOpen = false; updModalKind = null; closeModal(); if (meaningful) openUpdateProgressModal(st); }
+      else {
+        const el = document.getElementById('updLive');
+        if (el) el.textContent = st || '准备中…';
+      }
     } else if (meaningful && hasBridge() && ikee.updateState) {
       openUpdateProgressModal(st);
     }
@@ -57,12 +61,16 @@ function renderUpdateState(state) {
   const st = state?.status || '';
   // 失败必须弹出明确的结果弹窗（带重试），不能只弹一闪而过的吐司
   if (st.indexOf('更新未完成') === 0) {
-    if (updModalOpen) { updModalOpen = false; closeModal(); }
+    if (updModalOpen) { updModalOpen = false; updModalKind = null; closeModal(); }
     openUpdateFailModal(st);
     return;
   }
   if (updModalOpen) {
+    // offer 弹窗已在展示且推送仍带 offer（用户点「检查更新」时的推送+返回值双触发）：
+    // 保持弹窗不关，避免把刚弹出的更新弹窗变成吐司
+    if (updModalKind === 'offer' && state?.offer) return;
     updModalOpen = false;
+    updModalKind = null;
     closeModal();
     if (st) showToast(st);
     return;
@@ -85,6 +93,7 @@ function openUpdateOfferModal(offer) {
     + '</div>';
   openModal(h);
   updModalOpen = true;
+  updModalKind = 'offer';
 }
 
 function openUpdateProgressModal(st) {
@@ -94,10 +103,12 @@ function openUpdateProgressModal(st) {
     + '<div class="modal-actions"><button class="btn" onclick="cancelUpdateModal()">取消下载</button>'
     + '<button class="btn" onclick="closeUpdateProgress()">后台运行</button></div>');
   updModalOpen = true;
+  updModalKind = 'progress';
 }
 
 function cancelUpdateModal() {
   updModalOpen = false;
+  updModalKind = null;
   closeModal();
   if (hasBridge() && ikee.cancelUpdate) ikee.cancelUpdate().catch(() => {});
 }
@@ -109,17 +120,19 @@ function openUpdateFailModal(st) {
     + '<div class="modal-actions"><button class="btn" onclick="closeModal()">关闭</button>'
     + '<button class="btn btn-primary" onclick="retryUpdateModal()">↻ 重试下载</button></div>');
   updModalOpen = true;
+  updModalKind = 'fail';
 }
 
 function chooseUpdateModal(choice) {
   updModalOpen = false;
+  updModalKind = null;
   closeModal();
   if (hasBridge() && ikee.chooseUpdate) ikee.chooseUpdate(choice).catch(() => showToast('未能提交更新选择'));
   if (choice === 'cancel') showToast('已取消本次更新');
 }
 
 function retryUpdateModal() { chooseUpdateModal('now'); }
-function closeUpdateProgress() { updModalOpen = false; closeModal(); }
+function closeUpdateProgress() { updModalOpen = false; updModalKind = null; closeModal(); }
 
 /* 主进程安装前要求保存数据：保存后应答，5 秒内未应答更新会中止 */
 if (hasBridge() && ikee.onUpdateFlush && ikee.updateFlushed) {

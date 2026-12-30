@@ -105,6 +105,115 @@ function refreshUserAvatar() {
   }
 }
 
+/* ---- 小程序绑定码：SHA-256(机器盐 + 机器特征 + 账号 + 固定盐) → 六织码（HexaLoom） ---- */
+function sha256Hex(str) {
+  var ascii = unescape(encodeURIComponent(str)); // 先转 UTF-8 字节字符串
+  function rightRotate(value, amount) {
+    for (var p = 0; p < amount; p++) value = (value >>> 1) | (value & 1) << 31;
+    return value;
+  }
+  var mathPow = Math.pow;
+  var maxWord = mathPow(2, 32);
+  var i, j;
+  var result = '';
+  var words = [];
+  var asciiBitLength = ascii.length * 8;
+  var hash = [];
+  var k = [];
+  var primeCounter = 0;
+  var isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    if (j >> 8) return '';
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16);
+    var oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+          w[i - 16]
+          + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+          + w[i - 7]
+          + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+        ) | 0);
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+
+/* 机器盐：首次生成后存入加密 meta，随数据目录（每台机器一份）持久化 */
+function machineSecret() {
+  var s = metaGet('machine_secret');
+  if (!s) {
+    s = uid() + '-' + uid() + '-' + uid() + '-' + uid();
+    metaSet('machine_secret', s);
+  }
+  return s;
+}
+
+/* 绑定 token：每台机器（机器盐 + 主机名 + 系统用户 + 架构）× 每个账号 均不相同 */
+function makeBindToken(account, env) {
+  env = env || {};
+  return sha256Hex('ikee-bind-v1|' + machineSecret()
+    + '|' + (env.hostname || '')
+    + '|' + (env.user || '')
+    + '|' + (env.arch || '')
+    + '|' + (account || '')
+    + '|ikee002.top');
+}
+
+async function renderBindQr() {
+  var box = document.getElementById('bindQrBox');
+  if (!box) return;
+  if (!window.Hexaloom) { box.innerHTML = '<div class="qr-emoji">🔗</div><div>二维码组件未加载</div>'; return; }
+  var env = window._ikeeEnv;
+  if (!env && hasBridge() && ikee.info) {
+    try { env = window._ikeeEnv = await ikee.info(); } catch (e) { env = {}; }
+  }
+  env = env || {};
+  var account = metaGet('user_name') || '大茂小可';
+  var payload = 'IKEE-BIND|v1|' + makeBindToken(account, env);
+  try {
+    var enc = window.Hexaloom.encode(payload);
+    box.innerHTML = '';
+    var cv = document.createElement('canvas');
+    box.appendChild(cv);
+    window.Hexaloom.render(cv, enc.bits, enc.mask, { version: enc.version, theme: 'ocean', pixelSize: 208 });
+  } catch (e) {
+    box.innerHTML = '<div class="qr-emoji">🔗</div><div>二维码生成失败</div>';
+  }
+}
+
 function openUserPanel() {
   var p = getUserProfile();
   var avatarHtml = p.avatar
@@ -122,11 +231,11 @@ function openUserPanel() {
     + '<div class="setting-row"><div class="set-info"><div class="set-title">设置密码</div><div class="set-desc">用于加密/解密所有本地数据</div></div>'
     + '<div class="set-ctrl"><button class="btn btn-outline" onclick="openChangePwdModal()">修改密码</button></div></div>'
     + '<div class="setting-section-title">绑定小程序</div>'
-    + '<div class="setting-row"><div class="set-info"><div class="set-title">微信小程序</div><div class="set-desc">绑定后消息、考勤与班级数据可与小程序同步</div></div>'
-    + '<div class="set-ctrl"><span class="tag tag-pending">未绑定</span></div></div>'
-    + '<div class="qr-placeholder"><div class="qr-emoji">🔗</div><div>小程序二维码<br>小程序和配套软件正在开发中....</div></div>'
+    + '<div class="bind-qr-wrap"><div id="bindQrBox" class="bind-qr-box"><div class="qr-emoji">🔗</div><div>二维码生成中…</div></div>'
+    + '<div class="bind-qr-tip">微信扫码绑定小程序 · 每台设备每账号独立绑定码</div></div>'
     + '<div class="modal-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveUserProfile()">保存</button></div>';
   openModal(h);
+  renderBindQr();
 }
 
 function saveUserProfile() {

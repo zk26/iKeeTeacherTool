@@ -4,6 +4,7 @@ node_modules/
 
 # Build outputs
 dist/
+dist_new/
 dist_build/
 *.zip
 

@@ -14,10 +14,64 @@ var PROJ_PRIORITY = {
   low: { label: '低', color: '#22c55e' }
 };
 
+/* ---- 全局共享模式：与班级事务一致，开启后所有班级共用一份项目看板 ---- */
+function globalProjectsOn() {
+  return !!(db && db.globalProjectsOn && db.globalProjects);
+}
+
 function curProjects() {
+  if (globalProjectsOn()) return db.globalProjects;
   var c = curClass();
   if (!c.projects) c.projects = [];
   return c.projects;
+}
+
+function shareProjectsGlobal() {
+  db.globalProjects = JSON.parse(JSON.stringify(curProjects()));
+  db.globalProjectsOn = true;
+}
+
+function unshareProjectsGlobal() {
+  var cp = JSON.parse(JSON.stringify(db.globalProjects || []));
+  db.classes.forEach(function(c) { c.projects = JSON.parse(JSON.stringify(cp)); });
+  db.globalProjects = null;
+  db.globalProjectsOn = false;
+}
+
+function toggleProjectsGlobal() {
+  if (globalProjectsOn()) {
+    return uiConfirm('取消项目全局共享？各班将保留当前项目的副本。', { title: '🌐 取消全局共享', okText: '取消共享' }).then(function(ok) {
+      if (!ok) return;
+      unshareProjectsGlobal();
+      saveData();
+      renderProjects();
+      renderProjectsDash();
+      showToast('已取消全局共享');
+    });
+  } else {
+    return uiConfirm('把项目共享给全局？之后所有班级都共用这一份项目看板（含任务与节点记录）。', { title: '🌐 共享全局', okText: '共享' }).then(function(ok) {
+      if (!ok) return;
+      shareProjectsGlobal();
+      saveData();
+      renderProjects();
+      renderProjectsDash();
+      showToast('已全局共享，切换班级可继续使用');
+    });
+  }
+}
+
+function updateProjectsShareBtn() {
+  var sb = document.getElementById('projectsShareBtn');
+  if (!sb) return;
+  if (globalProjectsOn()) {
+    sb.className = 'btn btn-primary';
+    sb.innerHTML = '🌐 已全局共享';
+    sb.title = '所有班级共用项目看板，点击取消共享';
+  } else {
+    sb.className = 'btn btn-outline';
+    sb.innerHTML = '🌐 共享全局';
+    sb.title = '把项目共享给所有班级使用';
+  }
 }
 
 function projStudentName(id) {
@@ -91,6 +145,7 @@ function delProjLog(prjId, logId) {
 function renderProjects() {
   var wrap = document.getElementById('projectsBody');
   if (!wrap) return;
+  updateProjectsShareBtn();
   if (window._projOpenId) {
     var prj = curProjects().find(function(x) { return x.id === window._projOpenId; });
     if (prj) { renderProjectDetail(prj); return; }
@@ -323,8 +378,9 @@ function toggleProjectDone(id) {
 function deleteProject(id) {
   uiConfirm('确认删除该项目？项目下的任务会一并删除。', { title: '🗑 删除项目', danger: true, okText: '删除' }).then(function(ok) {
     if (!ok) return;
-    var c = curClass();
-    c.projects = curProjects().filter(function(x) { return x.id !== id; });
+    var arr = curProjects();
+    var idx = arr.findIndex(function(x) { return x.id === id; });
+    if (idx >= 0) arr.splice(idx, 1);
     window._projOpenId = null;
     saveData(); renderProjects(); renderProjectsDash();
     showToast('项目已删除');

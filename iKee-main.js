@@ -639,7 +639,10 @@ function registerIpc() {
       appVersion: readAppVersion(),
       electronVersion: process.versions.electron,
       nodeVersion: process.versions.node,
-      platform: process.platform
+      platform: process.platform,
+      hostname: os.hostname(),
+      user: (function() { try { return os.userInfo().username; } catch (e) { return ''; } })(),
+      arch: process.arch
     };
   });
 
