@@ -198,6 +198,16 @@ function makeBindToken(account, env) {
     + '|ikee002.top');
 }
 
+/* 绑定码动态化：payload 携带 20 秒时间片，扫码端按时间片校验有效期 */
+var BIND_QR_PERIOD = 20000;
+var bindQrTimer = null;
+function bindTimeSlot() { return Math.floor(Date.now() / BIND_QR_PERIOD); }
+
+/* 绑定状态：扫码确认后本地标记（随账号名隔离，改昵称后需重新绑定） */
+function isMpBound() {
+  return !!metaGet('mp_bound_account') && metaGet('mp_bound_account') === (metaGet('user_name') || '大茂小可');
+}
+
 async function renderBindQr() {
   var box = document.getElementById('bindQrBox');
   if (!box) return;
@@ -208,7 +218,7 @@ async function renderBindQr() {
   }
   env = env || {};
   var account = metaGet('user_name') || '大茂小可';
-  var payload = 'IKEE-BIND|v1|' + makeBindToken(account, env);
+  var payload = 'IKEE-BIND|v1|' + makeBindToken(account, env) + '|' + bindTimeSlot();
   try {
     var enc = window.Hexaloom.encode(payload);
     box.innerHTML = '';
@@ -218,6 +228,50 @@ async function renderBindQr() {
   } catch (e) {
     box.innerHTML = '<div class="qr-emoji">🔗</div><div>二维码生成失败</div>';
   }
+}
+
+/* 绑定码弹窗：每秒倒计时，20 秒到点自动重绘新码；弹窗关闭后定时器自清理 */
+function startBindQrRefresh() {
+  stopBindQrRefresh();
+  var deadline = Date.now() + BIND_QR_PERIOD;
+  bindQrTimer = setInterval(function() {
+    if (!document.getElementById('bindQrBox')) { stopBindQrRefresh(); return; }
+    var left = deadline - Date.now();
+    if (left <= 0) {
+      deadline = Date.now() + BIND_QR_PERIOD;
+      renderBindQr();
+      left = BIND_QR_PERIOD;
+    }
+    var cd = document.getElementById('bindQrCountdown');
+    if (cd) cd.textContent = Math.ceil(left / 1000) + ' 秒后自动刷新';
+  }, 1000);
+}
+function stopBindQrRefresh() {
+  if (bindQrTimer) { clearInterval(bindQrTimer); bindQrTimer = null; }
+}
+
+function openBindQrModal() {
+  var h = '<h3>📱 绑定小程序</h3>'
+    + '<div class="bind-qr-wrap"><div id="bindQrBox" class="bind-qr-box"><div class="qr-emoji">🔗</div><div>二维码生成中…</div></div>'
+    + '<div class="bind-qr-tip">微信扫码绑定 · <span id="bindQrCountdown">20 秒后自动刷新</span></div></div>'
+    + '<div class="modal-actions"><button class="btn" onclick="openUserPanel()">返回</button>'
+    + '<button class="btn btn-primary" onclick="confirmMpBound()">我已扫码绑定</button></div>';
+  openModal(h);
+  renderBindQr();
+  startBindQrRefresh();
+}
+
+function confirmMpBound() {
+  metaSet('mp_bound_account', metaGet('user_name') || '大茂小可');
+  stopBindQrRefresh();
+  openUserPanel();
+  showToast('小程序绑定完成');
+}
+
+function unbindMiniApp() {
+  metaSet('mp_bound_account', '');
+  openUserPanel();
+  showToast('已解绑小程序');
 }
 
 function openUserPanel() {
@@ -237,11 +291,13 @@ function openUserPanel() {
     + '<div class="setting-row"><div class="set-info"><div class="set-title">设置密码</div><div class="set-desc">用于加密/解密所有本地数据</div></div>'
     + '<div class="set-ctrl"><button class="btn btn-outline" onclick="openChangePwdModal()">修改密码</button></div></div>'
     + '<div class="setting-section-title">绑定小程序</div>'
-    + '<div class="bind-qr-wrap"><div id="bindQrBox" class="bind-qr-box"><div class="qr-emoji">🔗</div><div>二维码生成中…</div></div>'
-    + '<div class="bind-qr-tip">微信扫码绑定小程序 · 每台设备每账号独立绑定码</div></div>'
+    + (isMpBound()
+      ? '<div class="setting-row"><div class="set-info"><div class="set-title">✅ 已绑定</div><div class="set-desc">当前账号已完成小程序绑定</div></div>'
+        + '<div class="set-ctrl"><button class="btn btn-outline" onclick="unbindMiniApp()">解绑</button></div></div>'
+      : '<div class="setting-row"><div class="set-info"><div class="set-title">绑定小程序</div><div class="set-desc">微信扫码绑定，绑定码每 20 秒刷新</div></div>'
+        + '<div class="set-ctrl"><button class="btn btn-outline" onclick="openBindQrModal()">扫码绑定</button></div></div>')
     + '<div class="modal-actions"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveUserProfile()">保存</button></div>';
   openModal(h);
-  renderBindQr();
 }
 
 function saveUserProfile() {
