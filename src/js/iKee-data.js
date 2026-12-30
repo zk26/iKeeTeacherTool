@@ -371,9 +371,9 @@ function applySidebarConfig(){
   // 默认分区归属（key 与 DOM 分区标题一致，含 emoji；无已保存分组时兜底，保证新增项归位、分区永不错乱）
   var DEFAULT_SECTIONS={
     '📊 常用':['dashboard','schedule','seats'],
-    '🏫 班级管理':['students','todos','attendance','classrecord','scores','homework','communication','projects'],
-    '⚙️ 系统':['multiclass','remotecall','push','assistant','backup'],
-    '📌 其他':['settings','about']
+    '🏫 班级管理':['students','todos','attendance','classrecord','scores','homework','communication'],
+    '⚙️ 系统':['remotecall','projects','assistant','multiclass','push','backup'],
+    '📌 其他':['about','settings']
   };
   var byPage={};Array.from(nav.querySelectorAll('.nav-item')).forEach(function(item){byPage[item.dataset.page]=item;});
   // 分区归属：优先用保存的分组；否则用默认分区（旧配置或新增项都按默认归位，不跨区）
@@ -381,32 +381,41 @@ function applySidebarConfig(){
   var rank={};order.forEach(function(p,i){if(rank[p]===undefined)rank[p]=i;});
   // 隐藏（只改 display，不移动 DOM）
   Object.keys(byPage).forEach(function(p){if(hidden.indexOf(p)>=0&&LOCKED_PAGES.indexOf(p)<0)byPage[p].style.display='none';});
-  // 1) 离线计算每个分区应包含的页面（只保留仍存在的页面，新增项按 DOM 顺序补到默认分区）
+  // 1) 离线计算每个分区应包含的页面
   var plan=[];var cur='';
   Array.from(nav.children).forEach(function(el){
     var cls=el.classList||{contains:function(){return false;}};
     if(cls.contains('nav-section')){cur=(el.textContent||'').trim();plan.push({title:cur,el:el,items:[]});}
     else if(cls.contains('nav-item')&&cur){plan[plan.length-1].items.push(el.dataset.page);}
   });
+  var claimed={};
+  var defaultOwner={};Object.keys(DEFAULT_SECTIONS).forEach(function(t){(DEFAULT_SECTIONS[t]||[]).forEach(function(p){if(defaultOwner[p]===undefined)defaultOwner[p]=t;});});
   plan.forEach(function(sec){
-    // 优先用保存的分区归属，否则用默认分区（旧配置或新增项都按默认归位，不跨区）
+    // 优先用保存的分区归属，否则用默认分区（旧配置按默认归位，分区不出错）
     var base=savedSec&&savedSec[sec.title]?savedSec[sec.title].slice():(DEFAULT_SECTIONS[sec.title]||[]).slice();
-    var seen={};var list=[];
-    // 先放保存/默认分组里的项（仍存在）
-    base.forEach(function(p){if(byPage[p]&&!seen[p]){list.push(p);seen[p]=true;}});
-    // 再补当前 DOM 中该分区但未记录的项（新增页）
-    sec.items.forEach(function(p){if(byPage[p]&&!seen[p]){list.push(p);seen[p]=true;}});
-    // 分区内按保存顺序排序（未记录的按原顺序）
-    list.sort(function(a,b){
+    var list=[];
+    base.forEach(function(p){if(byPage[p]&&!claimed[p]){list.push(p);claimed[p]=true;}});
+    sec.list=list;
+  });
+  // 2) 兜底：仍未认领的页面（新增功能页）按默认归属补入对应分区，无默认归属则按当前 DOM 分区
+  plan.forEach(function(sec){
+    var extra=[];
+    sec.items.forEach(function(p){
+      if(byPage[p]&&!claimed[p]&&(defaultOwner[p]===undefined||defaultOwner[p]===sec.title)){extra.push(p);claimed[p]=true;}
+    });
+    if(extra.length)sec.list=sec.list.concat(extra);
+  });
+  // 3) 分区内按保存顺序排序（未记录的按原顺序）
+  plan.forEach(function(sec){
+    sec.list.sort(function(a,b){
       var ra=rank[a],rb=rank[b];
       if(ra===undefined&&rb===undefined)return 0;
       if(ra===undefined)return 1;
       if(rb===undefined)return -1;
       return ra-rb;
     });
-    sec.list=list;
   });
-  // 2) 重建 DOM：按原顺序输出分区标题 + 其归属项，游离项/其他节点保持在原位
+  // 4) 重建 DOM：按原顺序输出分区标题 + 其归属项，游离项/其他节点保持在原位
   var original=Array.from(nav.children);
   original.forEach(function(el){nav.removeChild(el);});
   var planIdx=0;
