@@ -1,23 +1,23 @@
 {
-  "version": "3.2.14",
-  "tag_name": "v3.2.14",
-  "published_at": "2026-12-29T08:52:00Z",
-  "notes": "## v3.2.14 更新内容\n\n### 新增 · 项目管理器\n- 侧边栏新增「🚀 项目管理器」，适合运动会筹备、文艺汇演、小组课题、班务分工等场景\n- 项目看板：**待办 / 进行中 / 已完成** 三栏，任务可拖拽换栏\n- 任务支持负责人（来自学生名册）、截止日期、优先级、备注\n- 项目卡片展示进度条、截止提醒、最新节点；仪表盘同步显示进行中项目进度\n- **项目节点时间线**：按日期记录关键进展（完成 / 提交 / 评审），任务拖入「已完成」自动补一条\n- 项目/任务截止到期会发系统通知（任务当天 8:00、项目前 3 天与当天）\n\n### 修复 · 侧边栏\n- 修复「编辑侧边栏」拖拽排序后菜单项跑到错误分区的问题：现在按分区分组重建，**每个菜单项永远归属自己的分区标题**，分区标题不再错位\n\n### 优化 · 自动更新\n- 新增国内加速节点（gh.ddlc.top 等），检测到新版本后**后台并发测速并预选最快链路**，点「立即更新」直接下载\n- 下载失败自动回退到其他下载源\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.14.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`1d34c7a742a04205263ff8b06b39823ff9c0e6dbe4eebec5683961205e3594ad`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
+  "version": "3.2.15",
+  "tag_name": "v3.2.15",
+  "published_at": "2026-12-30T01:22:16Z",
+  "notes": "## v3.2.15 更新内容\n\n### 修复 · 侧边栏\n- **默认顺序固定**：项目管理器归入「系统」分区（远程叫班之后），「班级管理」不再显示项目管理器\n- 修复侧边栏编辑模式跨区拖拽保存后、重启时菜单项被拉回原分区的问题——现在自定义布局（含跨区移动）完整保留\n- 修复旧配置升级后分区标题与菜单项错位的问题\n\n### 优化 · 侧边栏排序算法\n- 按分区分组重建：每个菜单项永远归属自己的分区标题，分区标题不再错位\n- 未保存排序时按默认布局展示；后续新增功能页自动归入默认分区\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.15.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`8ccbcc81ac1fb5aecea953de3efc26c4318c4be5c1b51f55829c4e452b8cee50`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.14.exe",
-      "size": 1228658245,
-      "sha256": "1d34c7a742a04205263ff8b06b39823ff9c0e6dbe4eebec5683961205e3594ad",
+      "name": "iKeeTeacherTool.Setup.3.2.15.exe",
+      "size": 1228658607,
+      "sha256": "8ccbcc81ac1fb5aecea953de3efc26c4318c4be5c1b51f55829c4e452b8cee50",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.14.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.15.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.14/iKeeTeacherTool.Setup.3.2.14.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.15/iKeeTeacherTool.Setup.3.2.15.exe.sha256"
       ]
     }
   ]
