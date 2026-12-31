@@ -1,23 +1,23 @@
 {
-  "version": "3.2.18",
-  "tag_name": "v3.2.18",
-  "published_at": "2026-12-30T03:23:08Z",
-  "notes": "﻿## v3.2.18 更新内容\n\n### 新增 · 小程序绑定\n- **动态绑定码**：扫码绑定二维码每 20 秒自动刷新，不再固定不变，防止绑定码被截图冒用\n- **按需展示**：二维码不再常驻账号面板，点击「扫码绑定」才弹出独立弹窗，弹窗内含倒计时提示\n- **绑定状态**：完成绑定后面板显示「✅ 已绑定」，不再显示二维码；支持一键解绑\n- 绑定标记跟随账号昵称，修改昵称后需重新扫码绑定（每台设备每账号独立绑定码）\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.18.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`719c62ada70c61e6bdc5aa368def3acad8d1fd363e0f60180f4d39bc9e49be76`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
+  "version": "3.2.19",
+  "tag_name": "v3.2.19",
+  "published_at": "2026-12-31T02:35:47Z",
+  "notes": "## v3.2.19 更新内容\n\n### 修复 · 自动更新\n- **临时文件清理**：修复更新成功后下载的安装包残留在系统临时目录未清理的问题（每次自动更新会残留约 1.2GB，多次更新持续累积）\n- **启动兜底**：应用每次启动时自动扫描并清理历史更新残留，之前累积的旧安装包也会一并清掉\n\n---\n下载文件：`iKeeTeacherTool.Setup.3.2.19.exe`（约 1.23 GB，含本地离线小助手模型）\nSHA256：`275a5fb9422340b2088c37cec6007cacc39f6b6da24a75db046e2afb50d99305`\n\n应用内「关于 → 点击版本号」可检测并一键更新。\n",
   "assets": [
     {
-      "name": "iKeeTeacherTool.Setup.3.2.18.exe",
-      "size": 1228809432,
-      "sha256": "719c62ada70c61e6bdc5aa368def3acad8d1fd363e0f60180f4d39bc9e49be76",
+      "name": "iKeeTeacherTool.Setup.3.2.19.exe",
+      "size": 1228809748,
+      "sha256": "275a5fb9422340b2088c37cec6007cacc39f6b6da24a75db046e2afb50d99305",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.18/iKeeTeacherTool.Setup.3.2.18.exe",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.18/iKeeTeacherTool.Setup.3.2.18.exe"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.19/iKeeTeacherTool.Setup.3.2.19.exe",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.19/iKeeTeacherTool.Setup.3.2.19.exe"
       ]
     },
     {
-      "name": "iKeeTeacherTool.Setup.3.2.18.exe.sha256",
+      "name": "iKeeTeacherTool.Setup.3.2.19.exe.sha256",
       "urls": [
-        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.18/iKeeTeacherTool.Setup.3.2.18.exe.sha256",
-        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.18/iKeeTeacherTool.Setup.3.2.18.exe.sha256"
+        "https://github.com/zk26/iKeeTeacherTool/releases/download/v3.2.19/iKeeTeacherTool.Setup.3.2.19.exe.sha256",
+        "https://gitee.com/ikee002/iKeeTeacherTool/releases/download/v3.2.19/iKeeTeacherTool.Setup.3.2.19.exe.sha256"
       ]
     }
   ]
