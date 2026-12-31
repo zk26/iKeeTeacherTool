@@ -600,6 +600,17 @@ async function installUpdate(waitForIdle) {
   }
 }
 
+/* 清理更新残留的安装包：成功更新时保留的 ikee-update-* 临时目录（含约 1.2GB 安装包）
+   在新版本启动后已无用途，此处统一扫掉；失败/取消场景的目录也已在此兜底 */
+function cleanupUpdateTemp() {
+  const tmp = os.tmpdir();
+  fs.promises.readdir(tmp).then(entries => {
+    entries.filter(name => /^ikee-update-/.test(name)).forEach(name => {
+      fs.promises.rm(path.join(tmp, name), { recursive: true, force: true }).catch(() => {});
+    });
+  }).catch(() => {});
+}
+
 function registerUpdateIpc() {
   const isMainFrame = event => mainWindow && !mainWindow.isDestroyed() &&
     event.sender === mainWindow.webContents && event.senderFrame === mainWindow.webContents.mainFrame;
@@ -1141,6 +1152,7 @@ app.whenReady().then(function() {
   }
   registerIpc();
   registerUpdateIpc();
+  cleanupUpdateTemp();
   createTray();
   createWindow();
   if (updater) void checkForUpdates();
